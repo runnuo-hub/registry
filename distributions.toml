@@ -1,0 +1,116 @@
+# Public distribution repositories under github.com/runnuo-hub.
+schema = 1
+
+[website]
+revision = "76a5da742683478a00abe84fbea9dbd11c03c98a"
+files = { "index.html" = "bbd2f166fa1cd2bc6533bd10e63dac3cb1fcab2014b63e922df547ea8b6b669e", "hub.js" = "eec59560339b1459ec37fde322f241f5c788cbd89a3ae0f11ee8c23502b9acdb", "style.css" = "f8c2dc824bb00e81f0f0bb09f5404afdeac1c4e03fe34388496056d01efabb26", "mark.svg" = "149b4c74e833fb91806f9ab8c535dd9b2321f2573b5c7b6299a95638f3c8459b", "observatory.svg" = "ac00728f596f584c3a5a8644b0e8be2d41aef748829822942ed963a3ffa8a42f" }
+
+[packages."antigravity"]
+id = "com.hihusky.Antigravity"
+revision = "c369068653ba1e1a2c140a57ecd3c45c44480b4b"
+files = { "package.toml" = "4bb00175eaba3b971eac44edf6eb070b9fc7298bb34ed1e3983d04a22d1ef271", "metainfo.toml" = "37ff5d63ea9f9233f06d8a08ab0c9cdeb1e66a5b960252a3eb6867f97c7ec20d" }
+
+[packages."chatgpt-plan"]
+id = "com.hihusky.ChatGPTPlan"
+revision = "3b8868390d624c3ba8abcbcb48e6d0b41696f658"
+files = { "package.toml" = "ed2e7fdf069033240dc1106c8733c31332cec4c7cb414fa7c793391ee55357e5", "metainfo.toml" = "8b5249acd94fc6f93dcf02d62d3a630999192a98f2c6661bc834f4c3440170af" }
+
+[packages."commandcode-goat"]
+id = "com.hihusky.CommandCodeGoat"
+revision = "cb444b662f808b6357911a7afbb84645ca9222e5"
+files = { "package.toml" = "ec978f36bc0cda1643d470ebae709835f9a29f47be3d36a09f98e6cdc3a5e060", "metainfo.toml" = "5adb2f9a03555b12b03efdc8bcc1956d688a470fd8e67d6d967637a2a615db87" }
+
+[packages."deepseek-api"]
+id = "com.hihusky.DeepSeekAPI"
+revision = "a3ac3acaf804d47a23317467191b2b1d2bd24408"
+files = { "package.toml" = "5d6ae0aed204975ff4a1162864de8cbe7128e096da557b7ebe8280c889588aa6", "metainfo.toml" = "c0d5f6a18371498b154d03bcce945503a0043fd004d0e7632739ad1f7d941fa0" }
+
+[packages."github-copilot"]
+id = "com.hihusky.GitHubCopilot"
+revision = "8b3e5b4de832a453b33e850bb0f4b7a087bcdd25"
+files = { "package.toml" = "e554e347177c74624969418318552b2e364887051d323e21841ae393459a91cf", "metainfo.toml" = "122a8d03ab5560cb4affa87706cd6ebfff9002a538f3a1f0954ea066666972e8" }
+
+[packages."glm-coding-plan-cn"]
+id = "com.hihusky.GLMCodingPlanCN"
+revision = "f78847879da16f88bfc228d1834dccc9afa8cfc0"
+files = { "package.toml" = "dda96305f833c45494b39a45d40a3fbdc6a80dcde07f13e268771f9645980636", "metainfo.toml" = "db14ed3f5f0fd123b4f7af1adfa05b72635b5a2583a2f4dfa0516c0e5ebe91c6" }
+
+[packages."kimi-code"]
+id = "com.hihusky.KimiCode"
+revision = "2ed5ade414ee182d9b0c4993578e2e6ee0750def"
+files = { "package.toml" = "466b4b5be9860ea8a3228d7f8529b267c42947825a0c1ae2912a841b077ce348", "metainfo.toml" = "d27b19a7690be7596d1a2f89d425b64a3cf6ba8502dcb7806ccc2b5424dee395" }
+
+[packages."opencode-go"]
+id = "com.hihusky.OpenCodeGo"
+revision = "e63fae758be537de155d7ef5b308765b2018ebe4"
+files = { "package.toml" = "6c36edd607615a3329f1aa62cb8697aecbeb86c53edea197ed2d0151d57bd9bb", "metainfo.toml" = "a6393695656c12e9170e58b18422f54009af4cc32b74bc5698a033e30c888651" }
+
+[packages."opendesign-go"]
+id = "com.hihusky.OpenDesignGo"
+revision = "671d96df239d650c1ebd279233a38dc47112333e"
+files = { "package.toml" = "87bd34a66ef4b07649bcdeb449b823e037398fe24b4b172620a8f1654d01209a", "metainfo.toml" = "9e46ecb1862bdf5a05ed5c7e7bded182898a9abc7e2cc9c9db4d46751ac9902e" }
+
+[packages."openrouter-api"]
+id = "com.hihusky.OpenRouterAPI"
+revision = "1dc1b27fe871dc98ec496848254c4385ebe2722a"
+files = { "package.toml" = "206206644908f3e2a4a505818456a515e57041a8faf74f3a1a5858e16a8300f3", "metainfo.toml" = "81d155125f98e136335f4d90df034e43f18b535053e3350c45d46f72d1f3154c" }
+
+[packages."qianwen-token-plan"]
+id = "com.hihusky.QianwenTokenPlan"
+revision = "7430a58c878fb772c7dbe53264f9073ecfd9418d"
+files = { "package.toml" = "598551b6af87bb2a3c136bde946484fb4ae47f494f060ca915f1dcc7c1940d4e", "metainfo.toml" = "cd7bbce3a53b96561eff68d46dc6fd3146c3715abdfb3d1014f90a412c1f6b09" }
+
+[packages."filesystem"]
+id = "com.hihusky.Filesystem"
+revision = "eb903d240c916c5f251e28add4c66cb6c58afdbb"
+files = { "package.toml" = "95369bf7bf2dce2c82e2ccb40314dd3b9e9a537e3e334578a1091f23de92b12d", "metainfo.toml" = "8a7f67449d67196ae7944b577902ad8d2237f8be333e030fc41df7a929bb30a2" }
+
+[packages."shell"]
+id = "com.hihusky.Shell"
+revision = "6adef943aa9c594774c28f07983de87327e2718a"
+files = { "package.toml" = "1682c1a6d33be6c619a0c1e209e9458c3545f5772338d604962f6fb6a39e6eb0", "metainfo.toml" = "deb2c0a514f4cfb009a2e080279ef87465dabd904ac707957ce618c098f363be" }
+
+[packages."web"]
+id = "com.hihusky.Web"
+revision = "933135ad4b506a17e6d422a0b0db23807c61ca6a"
+files = { "package.toml" = "a6b39850d389fe2aa86f129f334abb9b12673edf63b89f8cfb6fba0ace007e76", "metainfo.toml" = "6b8feb71b8023ec1cc292285e23b6456b62245cd43bbd80646c12a4f4a131f42" }
+
+[packages."code-query"]
+id = "com.hihusky.CodeQuery"
+revision = "250900e63b794f9f3d53ef5b7203ff34551c43e9"
+files = { "package.toml" = "3afe93a7e50079cfaf6734ce81ba8a20e189273581ef317717517dbe75426b47", "metainfo.toml" = "e0586e5fc1665351867e85a63677a45fc030ed0d0db539a3fb4e4da5b8a1d537" }
+
+[packages."philosophy-corpus"]
+id = "com.hihusky.PhilosophyCorpus"
+revision = "78d8cce383a38dd04f339a99def9c599498b6f47"
+files = { "package.toml" = "c2d60b16ab76ff06ee70aaf2e939bb241adba680df10844cab93d64898eebcc5", "metainfo.toml" = "9eadbce04ae6c2fc5ca6ed1ccb6dd833f185eb563fc46e857300ad11fb16f255" }
+
+[packages."developer"]
+id = "com.hihusky.Developer"
+revision = "7f00d5c8f4244d4a2192933ff28f4bce6b8ce5e7"
+files = { "package.toml" = "a54e6e8399171807924df82fdc273799eb1273f5c1dfeef0e8208ee221d5ba13", "metainfo.toml" = "c3b3edba0530f14c92c8447b0df461ee7acc810b23e91b544e486253d5d5f1e1" }
+
+[packages."operator"]
+id = "com.hihusky.Operator"
+revision = "a0b7e36fc0f521d3168976751247927a818656ed"
+files = { "package.toml" = "6746679415b6ee233351ff5a8b01ae5a16745fde278386430f85facc5f76e73a", "metainfo.toml" = "68804900e668b6e0bb7182e6d4475ecf6138e48472391097437cff24e8dfec1b" }
+
+[packages."philosophist"]
+id = "com.hihusky.Philosophist"
+revision = "63980e4083849bfececad51f09ee872d2c3705f4"
+files = { "package.toml" = "5359312a7aee81a2ede7fe7dcbb6cd117b89b314c7c2834c1bcd8c2e0154842d", "metainfo.toml" = "35d9544d9ba98aa059424aa92eb1cf18529320a3af5a825a56f0c45af9e506c7" }
+
+[packages."review"]
+id = "com.hihusky.Review"
+revision = "7c7fe60520712148b38c8de08048824b320a7569"
+files = { "package.toml" = "c8d0b3eb6e355bafcf3900824bedcf21c32a501f6ab4736d360bb1de4d7f923d", "metainfo.toml" = "66161fae06bf43d08f6984c4e64189ae3751128b7755909d8b9442a40a9f7e1c" }
+
+[packages."scout"]
+id = "com.hihusky.Scout"
+revision = "1310ce9d17ca64dfa4d199560bd7512225ec4f15"
+files = { "package.toml" = "582ca160577a0a66815e01864c475837dd9d17f69ba16e5b9be50750fc4bc3d9", "metainfo.toml" = "564cb233a8d5882217b2ef4f9c6371332924e36ff9e9e1208e069561b3708549" }
+
+[packages."preflight"]
+id = "com.hihusky.Preflight"
+revision = "77909c46b09a498ed25b3cf694b5acccda8f91d5"
+files = { "package.toml" = "583d443b23bf1a1ec8ee8076f1bfd9b605c15b2e1ad92f1c457e0af72864d6fa", "metainfo.toml" = "8f19ebbdac6015ec0ae868a6e1c7e9a6e55501b71fa9456c5ca453117e772b31" }

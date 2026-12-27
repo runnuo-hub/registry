@@ -1,8 +1,8 @@
 # Nuo Hub
 
-[Browse the plugin directory](https://runnuo.github.io/nuo-registry/) · [Linux x86-64 catalog](https://runnuo.github.io/nuo-registry/stable/linux-x86_64/catalog.json) · [Detached signature](https://runnuo.github.io/nuo-registry/stable/linux-x86_64/catalog.sig) · [Package notices](notices/README.md)
+[Browse the plugin directory](https://runnuo-hub.github.io/registry/) · [Linux x86-64 catalog](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.json) · [Detached signature](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.sig) · [Package notices](notices/README.md)
 
-The Nuo registry distributes reviewed provider, tool, agent and workflow packages. This repository contains release inputs and tooling. Extension source stays in separate repositories. The `gh-pages` branch holds only static website assets, notices, the public key, a signed catalog and content-addressed package objects.
+The Nuo registry distributes reviewed providers, tools, agents, workflows and composite extensions. This repository contains release inputs and tooling. Extension source stays in separate repositories. The `gh-pages` branch holds only static website assets, notices, the public key, a signed catalog and content-addressed package objects.
 
 ## Install from Desktop
 
@@ -18,7 +18,7 @@ Installation requires Desktop's private plugin runtime or an owner connection to
 
 The stable public key is stored in [stable.pub](stable.pub) as 32 Ed25519 bytes encoded in lowercase hexadecimal. Desktop pins it independently. Verify the exact catalog bytes, expiration and increasing revision before trusting a download. Each package binds individual SHA-256 file hashes and a server package digest. A stale signature, unexpected digest, redirect or incompatible target must fail closed.
 
-The stable channel is `https://runnuo.github.io/nuo-registry/stable/linux-x86_64/`. Use only the matching platform directory. The directory, the signed index and package objects are public. Credentials, signing keys, source trees, build caches and local profiles stay out of deployments.
+The stable channel is `https://runnuo-hub.github.io/registry/stable/linux-x86_64/`. Use only the matching platform directory. The directory, the signed index and package objects are public. Credentials, signing keys, source trees, build caches and local profiles stay out of deployments.
 
 ## Check a release
 
@@ -29,26 +29,41 @@ python3 -IB -m unittest discover -s tests
 python3 -IB release.py verify --online --revision 2
 ```
 
-The verifier rejects redirects, checks the signature and lifetime, compares the registration and display metadata, and downloads every object to verify its size and SHA-256. It also compares the published site and notices with the local files. A fresh public checkout can run this check without extension sources, server binaries or credentials.
+The verifier rejects redirects, checks the signature and lifetime, compares the registration and display metadata, and downloads every object to verify its size and SHA-256. It also checks the website asset hashes and package notices. A fresh public checkout can run this check without extension sources, server binaries or credentials.
+
+## Repository layout
+
+The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [com.hihusky.CommandCodeGoat](https://github.com/runnuo-hub/com.hihusky.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 2 still uses the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
+
+[distributions.toml](distributions.toml) maps runtime IDs to these repositories. It pins a Git revision and the exact SHA-256 of each reviewed declaration. It also pins the public files from [website](https://github.com/runnuo-hub/website). Only approved website assets are staged alongside the signed catalog. The [builder](https://github.com/runnuo-hub/builder) produces unsigned artifacts. The registry contains the checks shared between building and release.
+
+All commands below run from this registry checkout. Put the builder, website and distribution checkouts in sibling directories named after their GitHub repositories. On a fresh checkout, run `git worktree add target/pages gh-pages` to inspect the published branch. A single registry checkout suffices for online verification and lifetime renewals.
 
 ## Register and review changes
 
 [registry.toml](registry.toml) records the package ID, kind, version, publisher, source checkout, Git commit, server digest and approved file hashes. The private source checkouts live at the same level under the extension workspace. Only registration metadata and package assets are distributed. Agent prompts and runtime manifests are visible to anyone who downloads a package.
 
 1. Review the source commit, publishing rights, runtime permissions, endpoints and dependencies. Record the registration and change the package version when replacing released bytes. Review the rendered descriptions and update the notices.
-2. On a trusted Linux x86-64 build host, prepare the pinned source checkouts, provider and agent distributions, matching `nuo-server`, Rust toolchain, native build dependencies, `wasm32-unknown-unknown` target and offline Cargo cache. Run the build without signing credentials. The default paths are `../extensions` and `../nuo-server/target/debug/nuo-server`. Use `--extensions` and `--server` to select another prepared workspace.
+2. On a trusted Linux x86-64 build host, prepare the pinned source checkouts, provider and agent distributions, matching `nuo-server`, Rust toolchain, native build dependencies, `wasm32-unknown-unknown` target and offline Cargo cache. Run the build without signing credentials. The default paths are `../../runnuo/extensions` and `../../runnuo/nuo-server/target/debug/nuo-server`. Use `--extensions` and `--server` to select another prepared workspace.
 3. Inspect candidate pins and the package tree. The proposal command prints candidate binary hashes and package digests. It never edits the registration. Review any changed pins before accepting them. The release build checks files against the approved registration and verifies each package and its dependencies with the server.
 
 ```sh
-python3 -IB rebuild.py --out target/clean --jobs 7
-python3 -IB build.py --propose-pins target/clean >target/candidate.toml
+python3 -IB ../builder/rebuild.py --out target/clean --jobs 7
+python3 -IB ../builder/build.py --propose-pins target/clean >target/candidate.toml
 diff -u registry.toml target/candidate.toml
 ```
 
-After review, choose an unused revision greater than the current one. The following examples use revision 3. Build into a fresh directory. A separate signing host can use the unsigned output and this reviewed repository.
+Inspect the changed recipe and website commits before updating their pins. The proposal script reads committed files from local checkouts of the registered repositories. To change the set, pass the entire intended list of distribution IDs as arguments. Confirm each Git revision and the exact changed file hashes before updating the tracked lock. To check an existing release with all distribution checkouts present, add `--check-inputs` to the verify command.
 
 ```sh
-python3 -IB build.py --artifacts target/clean --out target/r3 --version 3 --days 89
+python3 -IB distributions.py >target/distributions-candidate.toml
+diff -u distributions.toml target/distributions-candidate.toml
+```
+
+After review, choose an unused revision greater than the current one. The following examples use revision 3. Build into a fresh directory. A separate signing host needs the unsigned output, the trusted registry and copies of the reviewed recipe and website files. Signing checks those files against their pins and the proposed catalog.
+
+```sh
+python3 -IB ../builder/build.py --artifacts target/clean --out target/r3 --version 3 --days 89
 python3 -m json.tool target/r3/catalog.json
 python3 -IB - <<'PY'
 import hashlib, json, pathlib
@@ -61,7 +76,7 @@ PY
 
 ## Stage the next release
 
-Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and output directory. Set `EXTERNAL_ED25519_KEY` to the file path. Protect a separate offline backup. Keep the reviewed registration, notices, public key, entry digest, website and scripts together on `main`.
+Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and output directory. Set `EXTERNAL_ED25519_KEY` to the file path. Protect a separate offline backup. Keep the reviewed registration, notices, public key, entry digest, distribution pins and scripts together on `main`.
 
 For a new package release, sign the reviewed catalog and stage the allowlisted files.
 

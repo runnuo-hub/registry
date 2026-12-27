@@ -2,7 +2,6 @@
 """Prepare an immutable Nuo Hub release and verify it locally or over HTTPS."""
 
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -19,16 +18,21 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from build import INDEX_LIMIT, PACKAGE_LIMIT, MANIFEST, inspect_file, read_registry, regular, require
+from distributions import ASSETS, check_inputs, digest, pins
+from review import INDEX_LIMIT, PACKAGE_LIMIT, MANIFEST, inspect_file, read_registry, regular, require
 
 CHANNEL = "stable/linux-x86_64"
-BASE = "https://runnuo.github.io/nuo-registry/"
-ASSETS = ("index.html", "hub.js", "style.css", "mark.svg", "observatory.svg")
+BASE = "https://runnuo-hub.github.io/registry/"
 NOTICES = ("README.md", "MIT.txt", "Apache-2.0.txt")
 
 
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
+def website_assets(read):
+    assets = {}
+    for name, expected in pins(ROOT)["website"]["files"].items():
+        data = read(name, INDEX_LIMIT)
+        require(digest(data) == expected, f"Unreviewed website asset: {name}")
+        assets[name] = data
+    return assets
 
 
 def read_key():
@@ -165,9 +169,15 @@ def prepare(source, output, key, renew_days=None):
         site = Path(scratch) / "site"
         channel = site / CHANNEL
         (channel / "objects").mkdir(parents=True)
-        validate(data, lambda name, size: regular(source, name, size), channel)
-        for name in ASSETS:
-            (site / name).write_bytes(regular(ROOT / "web", name, 512 * 1024))
+        catalog = validate(data, lambda name, size: regular(source, name, size), channel)
+        if renew_days is None:
+            check_inputs(ROOT, catalog)
+            web = ROOT.parent / "website"
+        else:
+            # Renew an existing signed release with its already published assets.
+            web = source.parents[1]
+        for name, content in website_assets(lambda name, size: regular(web, name, size)).items():
+            (site / name).write_bytes(content)
         (site / "notices").mkdir()
         for name in NOTICES:
             (site / "notices" / name).write_bytes(regular(ROOT / "notices", name, 128 * 1024))
@@ -185,9 +195,7 @@ def verify(read, revision=None):
         require(json.loads(data)["version"] == revision, "Unexpected catalog revision")
     require(read("stable.pub", 65) == (ROOT / "stable.pub").read_bytes(),
             "Website key differs from the local trust root")
-    for name in ASSETS:
-        require(read(name, 512 * 1024) == regular(ROOT / "web", name, 512 * 1024),
-                f"Website asset is stale: {name}")
+    website_assets(read)
     for name in NOTICES:
         require(read("notices/" + name, 128 * 1024) == regular(ROOT / "notices", name, 128 * 1024),
                 f"Package notice is stale: {name}")
@@ -208,6 +216,8 @@ def main():
         stage.add_argument("--key", type=Path, required=True)
     check = commands.add_parser("verify")
     check.add_argument("--revision", type=int)
+    check.add_argument("--check-inputs", action="store_true",
+                       help="Also verify all sibling distribution recipes against this catalog")
     group = check.add_mutually_exclusive_group(required=True)
     group.add_argument("--site", type=Path)
     group.add_argument("--online", action="store_true")
@@ -218,7 +228,10 @@ def main():
         prepare(args.site / CHANNEL, args.out, args.key, args.days)
     else:
         read = fetch if args.online else lambda name, size: regular(args.site, name, size)
-        verify(read, args.revision)
+        catalog = verify(read, args.revision)
+        if args.check_inputs:
+            check_inputs(ROOT, catalog)
+            print("All distribution recipes match the reviewed catalog")
 
 
 if __name__ == "__main__":
