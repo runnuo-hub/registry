@@ -13,7 +13,7 @@ if __name__ == "__main__":
 
 from review import INDEX_LIMIT, directory, regular, require
 
-ASSETS = ("index.html", "hub.js", "style.css", "mark.svg", "observatory.svg")
+ASSETS = ("index.html", "hub.js", "style.css", "mark.svg", "observatory.svg", "distributions.json")
 RECIPE_FILES = ("package.toml", "metainfo.toml")
 PUBLIC_ID = re.compile(r"(?:[a-z0-9]+(?:-[a-z0-9]+)*\.){2,}[A-Za-z][A-Za-z0-9]*")
 LIMIT = 64 * 1024

@@ -50,6 +50,8 @@ class ReleaseTests(unittest.TestCase):
         self.header = dict(entries=[self.entry], version=2, target="linux-x86_64", schema=2,
                            expires=int(time.time()) + 3600)
 
+        (self.web / "distributions.json").write_text(json.dumps(
+            {"schema": 1, "packages": {"test": "org.example.Test"}}))
         self.recipe = root / "org.example.Test"
         self.recipe.mkdir()
         (self.recipe / "package.toml").write_text(
@@ -67,6 +69,14 @@ class ReleaseTests(unittest.TestCase):
         (self.repo / "distributions.toml").write_text(
             'schema = 1\n[website]\n' + record(self.web)
             + '[packages.test]\nid = "org.example.Test"\n' + record(self.recipe))
+
+    def test_unrelated_recipe_links_block_signing_even_when_pinned(self):
+        (self.web / "distributions.json").write_text(
+            '{"schema":1,"packages":{"test":"org.example.Another"}}')
+        self.pin_inputs()
+        with self.assertRaisesRegex(ValueError, "recipe links"):
+            self.prepare()
+        self.assertFalse(self.site.exists())
 
     def test_site_or_recipe_changes_block_signing(self):
         file = self.web / "style.css"

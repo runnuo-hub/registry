@@ -33,7 +33,7 @@ The verifier rejects redirects, checks the signature and lifetime, compares the 
 
 ## Repository layout
 
-The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [com.hihusky.CommandCodeGoat](https://github.com/runnuo-hub/com.hihusky.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 2 still uses the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
+The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 2 still uses the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
 
 [distributions.toml](distributions.toml) maps runtime IDs to these repositories. It pins a Git revision and the exact SHA-256 of each reviewed declaration. It also pins the public files from [website](https://github.com/runnuo-hub/website). Only approved website assets are staged alongside the signed catalog. The [builder](https://github.com/runnuo-hub/builder) produces unsigned artifacts. The registry contains the checks shared between building and release.
 
@@ -44,7 +44,7 @@ All commands below run from this registry checkout. Put the builder, website and
 [registry.toml](registry.toml) records the package ID, kind, version, publisher, source checkout, Git commit, server digest and approved file hashes. The private source checkouts live at the same level under the extension workspace. Only registration metadata and package assets are distributed. Agent prompts and runtime manifests are visible to anyone who downloads a package.
 
 1. Review the source commit, publishing rights, runtime permissions, endpoints and dependencies. Record the registration and change the package version when replacing released bytes. Review the rendered descriptions and update the notices.
-2. On a trusted Linux x86-64 build host, prepare the pinned source checkouts, provider and agent distributions, matching `nuo-server`, Rust toolchain, native build dependencies, `wasm32-unknown-unknown` target and offline Cargo cache. Run the build without signing credentials. The default paths are `../../runnuo/extensions` and `../../runnuo/nuo-server/target/debug/nuo-server`. Use `--extensions` and `--server` to select another prepared workspace.
+2. On a trusted Linux x86-64 build host, prepare the pinned source checkouts, provider and agent distributions, matching `nuo-server`, Rust toolchain, native build dependencies, `wasm32-unknown-unknown` target and offline Cargo cache. Run the build without signing credentials. The default paths are `../../runnuo` and `../../runnuo/nuo-server/target/debug/nuo-server`. Use `--extensions` and `--server` to select another prepared workspace.
 3. Inspect candidate pins and the package tree. The proposal command prints candidate binary hashes and package digests. It never edits the registration. Review any changed pins before accepting them. The release build checks files against the approved registration and verifies each package and its dependencies with the server.
 
 ```sh
@@ -102,7 +102,7 @@ git -C target/pages pull --ff-only
 git -C target/pages status --short --branch
 cp -a target/site-r3/. target/pages/
 python3 -IB release.py verify --site target/pages --revision 3
-git -C target/pages add -- .nojekyll index.html hub.js style.css mark.svg observatory.svg \
+git -C target/pages add -- .nojekyll index.html hub.js distributions.json style.css mark.svg observatory.svg \
   notices stable.pub stable/linux-x86_64
 git -C target/pages diff --cached --stat
 ```

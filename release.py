@@ -28,10 +28,14 @@ NOTICES = ("README.md", "MIT.txt", "Apache-2.0.txt")
 
 def website_assets(read):
     assets = {}
-    for name, expected in pins(ROOT)["website"]["files"].items():
+    records = pins(ROOT)
+    for name, expected in records["website"]["files"].items():
         data = read(name, INDEX_LIMIT)
         require(digest(data) == expected, f"Unreviewed website asset: {name}")
         assets[name] = data
+    expected_map = {key: package["id"] for key, package in records["packages"].items()}
+    require(json.loads(assets["distributions.json"]) == {"schema": 1, "packages": expected_map},
+            "Website recipe links differ from the approved distributions")
     return assets
 
 

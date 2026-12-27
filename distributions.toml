@@ -2,115 +2,115 @@
 schema = 1
 
 [website]
-revision = "76a5da742683478a00abe84fbea9dbd11c03c98a"
-files = { "index.html" = "bbd2f166fa1cd2bc6533bd10e63dac3cb1fcab2014b63e922df547ea8b6b669e", "hub.js" = "eec59560339b1459ec37fde322f241f5c788cbd89a3ae0f11ee8c23502b9acdb", "style.css" = "f8c2dc824bb00e81f0f0bb09f5404afdeac1c4e03fe34388496056d01efabb26", "mark.svg" = "149b4c74e833fb91806f9ab8c535dd9b2321f2573b5c7b6299a95638f3c8459b", "observatory.svg" = "ac00728f596f584c3a5a8644b0e8be2d41aef748829822942ed963a3ffa8a42f" }
+revision = "70e2751b2f3eab1cd49d8a0d0dd630bbde2cb6b2"
+files = { "index.html" = "8c91af4cde2ba2de37608d8a2319e617ae0c1a2edb06b9f74ecb37c899b89d47", "hub.js" = "e169de2436c964e80412512db9c0507be2060b44b5abd7fc36434a54bac1a7f9", "style.css" = "127cfdb5fa92fdba474538f59a8192f1950e19d3659bc917a97554c5ebd8a6c9", "mark.svg" = "149b4c74e833fb91806f9ab8c535dd9b2321f2573b5c7b6299a95638f3c8459b", "observatory.svg" = "ac00728f596f584c3a5a8644b0e8be2d41aef748829822942ed963a3ffa8a42f", "distributions.json" = "14d83a2c4ee49b2e0c824f8da35669075f256a2b8e0c0984b8a7cec1c1764567" }
 
 [packages."antigravity"]
-id = "com.hihusky.Antigravity"
-revision = "c369068653ba1e1a2c140a57ecd3c45c44480b4b"
-files = { "package.toml" = "4bb00175eaba3b971eac44edf6eb070b9fc7298bb34ed1e3983d04a22d1ef271", "metainfo.toml" = "37ff5d63ea9f9233f06d8a08ab0c9cdeb1e66a5b960252a3eb6867f97c7ec20d" }
+id = "io.github.runnuo.Antigravity"
+revision = "e4a54324472b76f805ad7441ef40b075829b9b0e"
+files = { "package.toml" = "e1b5a830d3a97b8f45d6840b125ee6b9cc7c4273f9f46dcf52281d89b8dfb451", "metainfo.toml" = "959b0720345ffc3d38b8fa18d5c04be3bfe5f1871685f324e435a5ce24b57256" }
 
 [packages."chatgpt-plan"]
-id = "com.hihusky.ChatGPTPlan"
-revision = "3b8868390d624c3ba8abcbcb48e6d0b41696f658"
-files = { "package.toml" = "ed2e7fdf069033240dc1106c8733c31332cec4c7cb414fa7c793391ee55357e5", "metainfo.toml" = "8b5249acd94fc6f93dcf02d62d3a630999192a98f2c6661bc834f4c3440170af" }
+id = "io.github.runnuo.ChatGPTPlan"
+revision = "baa31d350fe9fe44815a5feb3445c0136f455451"
+files = { "package.toml" = "b909754263596f18df0bde0b09d5ae520265d0cd03a6650c3b0dbd9c5a292b9c", "metainfo.toml" = "a98e98dcfc77c0432fcdf06df5d6e0296076470671c8f7e00cf953b4e9fdbc3f" }
 
 [packages."commandcode-goat"]
-id = "com.hihusky.CommandCodeGoat"
-revision = "cb444b662f808b6357911a7afbb84645ca9222e5"
-files = { "package.toml" = "ec978f36bc0cda1643d470ebae709835f9a29f47be3d36a09f98e6cdc3a5e060", "metainfo.toml" = "5adb2f9a03555b12b03efdc8bcc1956d688a470fd8e67d6d967637a2a615db87" }
+id = "io.github.runnuo.CommandCodeGoat"
+revision = "e075dd172e4533c9adc9aa1689e0dda30107bb03"
+files = { "package.toml" = "3837fb7d4a5ec5d5580a75019110aecaa1302273e93b8c37435e63d3f7e07eef", "metainfo.toml" = "8563cf5537be4c82abb576746847e2d88875885c04650fc4dacf25820332d265" }
 
 [packages."deepseek-api"]
-id = "com.hihusky.DeepSeekAPI"
-revision = "a3ac3acaf804d47a23317467191b2b1d2bd24408"
-files = { "package.toml" = "5d6ae0aed204975ff4a1162864de8cbe7128e096da557b7ebe8280c889588aa6", "metainfo.toml" = "c0d5f6a18371498b154d03bcce945503a0043fd004d0e7632739ad1f7d941fa0" }
+id = "io.github.runnuo.DeepSeekAPI"
+revision = "b8b4c6dfc19dddd1e1674e4db04a82f7bbefeda0"
+files = { "package.toml" = "a8f36067e5b5d3ad4f61558820f3e1ec76dede578c8375cac2c25221655a82f7", "metainfo.toml" = "ae413f446ea045921d416d85c774d4b7dd51eda6e374f6ab7f239d2e707a9d16" }
 
 [packages."github-copilot"]
-id = "com.hihusky.GitHubCopilot"
-revision = "8b3e5b4de832a453b33e850bb0f4b7a087bcdd25"
-files = { "package.toml" = "e554e347177c74624969418318552b2e364887051d323e21841ae393459a91cf", "metainfo.toml" = "122a8d03ab5560cb4affa87706cd6ebfff9002a538f3a1f0954ea066666972e8" }
+id = "io.github.runnuo.GitHubCopilot"
+revision = "54cb69eb7c72257ae70eb3de526ce58942f53fc6"
+files = { "package.toml" = "89f5de6acfdc11678d83c7f33ece1fe42e060b0250fd48c76d919dff838d577e", "metainfo.toml" = "9b043f773cb42e8cb09b5fa0347bbf9dff8ea42cd0c4f77a6d37b648815f9f8d" }
 
 [packages."glm-coding-plan-cn"]
-id = "com.hihusky.GLMCodingPlanCN"
-revision = "f78847879da16f88bfc228d1834dccc9afa8cfc0"
-files = { "package.toml" = "dda96305f833c45494b39a45d40a3fbdc6a80dcde07f13e268771f9645980636", "metainfo.toml" = "db14ed3f5f0fd123b4f7af1adfa05b72635b5a2583a2f4dfa0516c0e5ebe91c6" }
+id = "io.github.runnuo.GLMCodingPlanCN"
+revision = "eb0cda09a9bb3b83767ffd1d0d6bab9bc78e3c7f"
+files = { "package.toml" = "60e96cd341747cae54e78d4d5f21ebc8b6cfcd858436a84926f47521af8cb566", "metainfo.toml" = "e219b786ea9fae103853bffbc8f6e96cd61a0bbecfa45877539b6ff97d0c08df" }
 
 [packages."kimi-code"]
-id = "com.hihusky.KimiCode"
-revision = "2ed5ade414ee182d9b0c4993578e2e6ee0750def"
-files = { "package.toml" = "466b4b5be9860ea8a3228d7f8529b267c42947825a0c1ae2912a841b077ce348", "metainfo.toml" = "d27b19a7690be7596d1a2f89d425b64a3cf6ba8502dcb7806ccc2b5424dee395" }
+id = "io.github.runnuo.KimiCode"
+revision = "0cacca814d288edfeb1541f28a5daaa146db6ce6"
+files = { "package.toml" = "62967d17f0bc0ca54a364610589b3f456853bceaa495fa17b3be8ce93c2b5249", "metainfo.toml" = "96a7d5eb8684798b6d546bdc4c305dfb88f478471b1691f6e5e4ba2a54d1c366" }
 
 [packages."opencode-go"]
-id = "com.hihusky.OpenCodeGo"
-revision = "e63fae758be537de155d7ef5b308765b2018ebe4"
-files = { "package.toml" = "6c36edd607615a3329f1aa62cb8697aecbeb86c53edea197ed2d0151d57bd9bb", "metainfo.toml" = "a6393695656c12e9170e58b18422f54009af4cc32b74bc5698a033e30c888651" }
+id = "io.github.runnuo.OpenCodeGo"
+revision = "b14c2a991d8e8d973a30e3670aee4421893d36d3"
+files = { "package.toml" = "ca9055162e4af9f26de599731ace03d1a8ed8b3e0ca1b0b583c7133450d92579", "metainfo.toml" = "17a75336cc82459e95fc81fd7cdc02305f58fb2f80f8b6e9396122502e1770d8" }
 
 [packages."opendesign-go"]
-id = "com.hihusky.OpenDesignGo"
-revision = "671d96df239d650c1ebd279233a38dc47112333e"
-files = { "package.toml" = "87bd34a66ef4b07649bcdeb449b823e037398fe24b4b172620a8f1654d01209a", "metainfo.toml" = "9e46ecb1862bdf5a05ed5c7e7bded182898a9abc7e2cc9c9db4d46751ac9902e" }
+id = "io.github.runnuo.OpenDesignGo"
+revision = "76916f1b257d985c2fc3501350fd806ea3c2741c"
+files = { "package.toml" = "5ab7792f20473dd1d05f77416857715cdc6e4279ad3df2a2248210ea5b519ac8", "metainfo.toml" = "44bce5a8d210a290d8876558118d05322343b11b055099ac7d6ef846d59f36aa" }
 
 [packages."openrouter-api"]
-id = "com.hihusky.OpenRouterAPI"
-revision = "1dc1b27fe871dc98ec496848254c4385ebe2722a"
-files = { "package.toml" = "206206644908f3e2a4a505818456a515e57041a8faf74f3a1a5858e16a8300f3", "metainfo.toml" = "81d155125f98e136335f4d90df034e43f18b535053e3350c45d46f72d1f3154c" }
+id = "io.github.runnuo.OpenRouterAPI"
+revision = "2a3e78753b744744b6392afc64cc44357915cfa1"
+files = { "package.toml" = "004c5162a60362ba8cbea066360de8e8e7d0532685e8cd4d6be659aae2257907", "metainfo.toml" = "74f45e2a5d99fde3d00aa9c5a08288651f4d2cbea1371c3b9d0d35c2ead325e5" }
 
 [packages."qianwen-token-plan"]
-id = "com.hihusky.QianwenTokenPlan"
-revision = "7430a58c878fb772c7dbe53264f9073ecfd9418d"
-files = { "package.toml" = "598551b6af87bb2a3c136bde946484fb4ae47f494f060ca915f1dcc7c1940d4e", "metainfo.toml" = "cd7bbce3a53b96561eff68d46dc6fd3146c3715abdfb3d1014f90a412c1f6b09" }
+id = "io.github.runnuo.QianwenTokenPlan"
+revision = "42fbe2d0c6704b179042db3b77f28a47a71cef37"
+files = { "package.toml" = "7ca62a5a48dd4a670e64acdcedeef61f53afdd456e5ad725f7219baaa1faa312", "metainfo.toml" = "528a700356e879a8c215530d93fe6dc0b9da54b47e5018111c141b49d421d352" }
 
 [packages."filesystem"]
-id = "com.hihusky.Filesystem"
-revision = "eb903d240c916c5f251e28add4c66cb6c58afdbb"
-files = { "package.toml" = "95369bf7bf2dce2c82e2ccb40314dd3b9e9a537e3e334578a1091f23de92b12d", "metainfo.toml" = "8a7f67449d67196ae7944b577902ad8d2237f8be333e030fc41df7a929bb30a2" }
+id = "io.github.runnuo.Filesystem"
+revision = "be0284f80edfb711ad8ff5ba63181b95d0b1eaba"
+files = { "package.toml" = "d3256ce9abfeb903e454b325e20fd885336aca9e873f284073b6e600d9945314", "metainfo.toml" = "ab6800a47f6d9c447d75e0e6f7e4d7d623feee914891da4d8e5e9700e81c15f7" }
 
 [packages."shell"]
-id = "com.hihusky.Shell"
-revision = "6adef943aa9c594774c28f07983de87327e2718a"
-files = { "package.toml" = "1682c1a6d33be6c619a0c1e209e9458c3545f5772338d604962f6fb6a39e6eb0", "metainfo.toml" = "deb2c0a514f4cfb009a2e080279ef87465dabd904ac707957ce618c098f363be" }
+id = "io.github.runnuo.Shell"
+revision = "1901d01008dc55e8a6f32a7425c74564b840b2db"
+files = { "package.toml" = "0ec4d2c2b74f5b532a1f40a40424853945ac79e38ffdc31bfad6fbfd71cb75ec", "metainfo.toml" = "2c0dd6db0d9643de957b93f1940aed66696e891c4da5a8c2ebcce440560d5329" }
 
 [packages."web"]
-id = "com.hihusky.Web"
-revision = "933135ad4b506a17e6d422a0b0db23807c61ca6a"
-files = { "package.toml" = "a6b39850d389fe2aa86f129f334abb9b12673edf63b89f8cfb6fba0ace007e76", "metainfo.toml" = "6b8feb71b8023ec1cc292285e23b6456b62245cd43bbd80646c12a4f4a131f42" }
+id = "io.github.runnuo.Web"
+revision = "e639bf40d6f9f918e0dc02bacad7fc6dec89917a"
+files = { "package.toml" = "51709be8dd05755879be3aa1857700c3a192d7ab4238f9f8bf921bbbf890e80e", "metainfo.toml" = "3ca5bb25a97583631a508877f32ee10151cb6f728b1bfdda12830dfb3d5e9e55" }
 
 [packages."code-query"]
-id = "com.hihusky.CodeQuery"
-revision = "250900e63b794f9f3d53ef5b7203ff34551c43e9"
-files = { "package.toml" = "3afe93a7e50079cfaf6734ce81ba8a20e189273581ef317717517dbe75426b47", "metainfo.toml" = "e0586e5fc1665351867e85a63677a45fc030ed0d0db539a3fb4e4da5b8a1d537" }
+id = "io.github.runnuo.CodeQuery"
+revision = "78035d1c7b9996c433d41dc22a323b3f5f0f6ee2"
+files = { "package.toml" = "1586ffbcb204bf2c6dc3a0e401a9928b73fde9ed60f1ae03ed2a3448331a0184", "metainfo.toml" = "b0d09c19d0cfaac77cfebae68bb7a9d0cafd6fd30bf8a5da9cfaaf9d9bc977ea" }
 
 [packages."philosophy-corpus"]
-id = "com.hihusky.PhilosophyCorpus"
-revision = "78d8cce383a38dd04f339a99def9c599498b6f47"
-files = { "package.toml" = "c2d60b16ab76ff06ee70aaf2e939bb241adba680df10844cab93d64898eebcc5", "metainfo.toml" = "9eadbce04ae6c2fc5ca6ed1ccb6dd833f185eb563fc46e857300ad11fb16f255" }
+id = "io.github.runnuo.PhilosophyCorpus"
+revision = "6a4b3090a555ad9dcda891706c93af69decd17fe"
+files = { "package.toml" = "1fa8ff35accb18c7c25e8b402623cd69c8ddb3255282e615b34098d01ea03281", "metainfo.toml" = "08da5b1187b54f09cdd642d935f4abf33f24732f2534c6dc0eabbb684b524b83" }
 
 [packages."developer"]
-id = "com.hihusky.Developer"
-revision = "7f00d5c8f4244d4a2192933ff28f4bce6b8ce5e7"
-files = { "package.toml" = "a54e6e8399171807924df82fdc273799eb1273f5c1dfeef0e8208ee221d5ba13", "metainfo.toml" = "c3b3edba0530f14c92c8447b0df461ee7acc810b23e91b544e486253d5d5f1e1" }
+id = "io.github.runnuo.Developer"
+revision = "b9f80547f37a4fb0d098245768801663d40e0c3e"
+files = { "package.toml" = "94e2f8f6be180b535abc3357884225ee06c233699804c7d69ef08ead34bfb354", "metainfo.toml" = "f52aeb60b84f33a2087207ba2c7e0bd9a8ad4d75d2441961a53e41751f96e07a" }
 
 [packages."operator"]
-id = "com.hihusky.Operator"
-revision = "a0b7e36fc0f521d3168976751247927a818656ed"
-files = { "package.toml" = "6746679415b6ee233351ff5a8b01ae5a16745fde278386430f85facc5f76e73a", "metainfo.toml" = "68804900e668b6e0bb7182e6d4475ecf6138e48472391097437cff24e8dfec1b" }
+id = "io.github.runnuo.Operator"
+revision = "882a550877baf3f395619b0de386af50d48508db"
+files = { "package.toml" = "42e04f2f1f1c60687e69e37f42b9b28866d2d6fc58495aa2c6d478dea5391b26", "metainfo.toml" = "ea28067754e3b08555a71c719ffbaddb5b4f5bf6e66412de82b3d6dd0d5beb34" }
 
 [packages."philosophist"]
-id = "com.hihusky.Philosophist"
-revision = "63980e4083849bfececad51f09ee872d2c3705f4"
-files = { "package.toml" = "5359312a7aee81a2ede7fe7dcbb6cd117b89b314c7c2834c1bcd8c2e0154842d", "metainfo.toml" = "35d9544d9ba98aa059424aa92eb1cf18529320a3af5a825a56f0c45af9e506c7" }
+id = "io.github.runnuo.Philosophist"
+revision = "b2fcea92227f8619b714bed4f3daf5f11003c84e"
+files = { "package.toml" = "5ea2262e2fef1d23a1d92b196fbbf2d38d3f13540c28945d715e2404e614e3f4", "metainfo.toml" = "dbbbb20609be512dfb8f5ba2fe7603b0c394fc3eaf3cf41a3eede2992cc2ab5d" }
 
 [packages."review"]
-id = "com.hihusky.Review"
-revision = "7c7fe60520712148b38c8de08048824b320a7569"
-files = { "package.toml" = "c8d0b3eb6e355bafcf3900824bedcf21c32a501f6ab4736d360bb1de4d7f923d", "metainfo.toml" = "66161fae06bf43d08f6984c4e64189ae3751128b7755909d8b9442a40a9f7e1c" }
+id = "io.github.runnuo.Review"
+revision = "65235772a77893c9ba13203e3cb03533f7401def"
+files = { "package.toml" = "9d84eeed15245cb2c53f75efcc158c88db3823ae4c20907f44c18df5387ffd60", "metainfo.toml" = "fe6065780e572f72a64ab70b1f7f721ba78534fc6a2d98fcf78df38a5d003fc8" }
 
 [packages."scout"]
-id = "com.hihusky.Scout"
-revision = "1310ce9d17ca64dfa4d199560bd7512225ec4f15"
-files = { "package.toml" = "582ca160577a0a66815e01864c475837dd9d17f69ba16e5b9be50750fc4bc3d9", "metainfo.toml" = "564cb233a8d5882217b2ef4f9c6371332924e36ff9e9e1208e069561b3708549" }
+id = "io.github.runnuo.Scout"
+revision = "99805ba3c60f4ea9743edb480f60b1e7b422b91a"
+files = { "package.toml" = "b0042a7f98b48a1ee5d7942f17e94053e69ecde318fb6f95c66a41e8031d56f4", "metainfo.toml" = "53f241f0eb90dd62a63dd89c7e7d97866f129b961223715826fff764fc4f9579" }
 
 [packages."preflight"]
-id = "com.hihusky.Preflight"
-revision = "77909c46b09a498ed25b3cf694b5acccda8f91d5"
-files = { "package.toml" = "583d443b23bf1a1ec8ee8076f1bfd9b605c15b2e1ad92f1c457e0af72864d6fa", "metainfo.toml" = "8f19ebbdac6015ec0ae868a6e1c7e9a6e55501b71fa9456c5ca453117e772b31" }
+id = "io.github.runnuo.Preflight"
+revision = "5982b5467d0344985b3fcc7000a1993862c26221"
+files = { "package.toml" = "6cbd6ae1a4e99de6a054c93fdf2a4a94f53fb1beec7f2a5fa789fa38621231ac", "metainfo.toml" = "77cbcde977e81229604715345b47457602d8f3da233df01ebaa031ec8c71a7f9" }
