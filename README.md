@@ -2,15 +2,15 @@
 
 [Browse the plugin directory](https://runnuo-hub.github.io/registry/) · [Linux x86-64 catalog](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.json) · [Detached signature](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.sig) · [Package notices](notices/README.md)
 
-The Nuo registry distributes reviewed providers, tools, agents, workflows and composite extensions. This repository contains release inputs and tooling. Extension source stays in separate repositories. The `gh-pages` branch holds only static website assets, notices, the public key, a signed catalog and content-addressed package objects.
+The Nuo registry distributes reviewed providers, tools, agents, workflows and composite extensions. This repository contains release inputs and tooling. Extension source stays in separate repositories. The `gh-pages` branch holds only static website assets, notices, the public key, a signed catalog, an optional signed icon pack and content-addressed package objects.
 
 ## Install from Desktop
 
-Use a Nuo Desktop build with Discover catalog schema 2 and the Nuo Hub trust root on Linux x86-64. Open **Plugins → Discover** and choose **Refresh**. Check the signed source, version, publisher, permissions and package digest before approving an installation.
+Use a Nuo Desktop build with Discover catalog schema 2 and the Nuo Hub trust root on Linux x86-64. Open **Extensions** and choose **Refresh catalog**. Check the signed source, version, publisher, permissions and package digest before approving an installation.
 
 - For Command Code GOAT, select **Connect provider → Command Code GOAT**, approve the package, enter the key in Desktop and choose a model. The website never needs a key.
 - For software development, open **Scenarios → Development** and review the developer agent and its required tools together.
-- For workflows, use **Workflows** in Discover. Installing a revision leaves activation and scheduling to the owner. Review dependencies and grant access explicitly in the local application.
+- For workflows, use **Workflows** in Extensions. Installing a revision leaves activation and scheduling to the owner. Review dependencies and grant access explicitly in the local application.
 
 Installation requires Desktop's private plugin runtime or an owner connection to a compatible local server. A native tool can run with the account's privileges. Catalog signing authenticates the registry's release. It does not isolate the program or verify an upstream service's endorsement.
 
@@ -26,18 +26,26 @@ Use Python 3.12 or newer and OpenSSL 3. Run from a trusted checkout of this repo
 
 ```sh
 python3 -IB -m unittest discover -s tests
-python3 -IB release.py verify --online --revision 2
+python3 -IB release.py verify --online --revision 3
 ```
 
 The verifier rejects redirects, checks the signature and lifetime, compares the registration and display metadata, and downloads every object to verify its size and SHA-256. It also checks the website asset hashes and package notices. A fresh public checkout can run this check without extension sources, server binaries or credentials.
 
 ## Repository layout
 
-The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 2 still uses the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
+The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 3 retains the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
 
-[distributions.toml](distributions.toml) maps runtime IDs to these repositories. It pins a Git revision and the exact SHA-256 of each reviewed declaration. It also pins the public files from [website](https://github.com/runnuo-hub/website). Only approved website assets are staged alongside the signed catalog. The [builder](https://github.com/runnuo-hub/builder) produces unsigned artifacts. The registry contains the checks shared between building and release.
+[distributions.toml](distributions.toml) maps runtime IDs to these repositories. It pins a Git revision and the exact SHA-256 of each reviewed declaration and optional listing PNG. It also pins the public files from [website](https://github.com/runnuo-hub/website). Only approved website assets are staged alongside the signed catalog. The [builder](https://github.com/runnuo-hub/builder) produces unsigned artifacts. The registry contains the checks shared between building and release.
 
 All commands below run from this registry checkout. Put the builder, website and distribution checkouts in sibling directories named after their GitHub repositories. On a fresh checkout, run `git worktree add target/pages gh-pages` to inspect the published branch. A single registry checkout suffices for online verification and lifetime renewals.
+
+## Listing icons
+
+Each distribution owns its optional [listing icon](https://github.com/runnuo-hub/hub#listing-icon). Check the source and redistribution terms before approving an image. Review the `metainfo.toml` and `icon.png` pins together. The proposal and release checks reject URLs, arbitrary paths, metadata, animation and oversized images.
+
+For an artwork change, review the distribution pins and prepare a **new catalog revision** even when all executable packages stay the same. The package digests and the catalog schema are independent of listing images. A lifetime renewal reuses and verifies the previous pack, then signs it for the renewed catalog.
+
+The optional `icons.pack` beside `catalog.json` has a 2 MiB limit. Its first 64 bytes are the Ed25519 signature of the remaining UTF-8 JSON, using the catalog key. The payload has `schema = 1`, `catalog_sha256` over the exact signed catalog bytes and an `icons` map from runtime IDs to base64 PNGs. The release verifier checks the signature, catalog binding, expected IDs and reviewed PNG hashes. Clients can browse and install without a pack. Publish the catalog and pack together, removing a stale pack if the new release has no icons.
 
 ## Register and review changes
 
@@ -60,14 +68,14 @@ python3 -IB distributions.py >target/distributions-candidate.toml
 diff -u distributions.toml target/distributions-candidate.toml
 ```
 
-After review, choose an unused revision greater than the current one. The following examples use revision 3. Build into a fresh directory. A separate signing host needs the unsigned output, the trusted registry and copies of the reviewed recipe and website files. Signing checks those files against their pins and the proposed catalog.
+After review, choose an unused revision greater than the current one. The following examples use revision 4. Build into a fresh directory. A separate signing host needs the unsigned output, the trusted registry and copies of the reviewed recipe and website files. Signing checks those files against their pins and the proposed catalog.
 
 ```sh
-python3 -IB ../builder/build.py --artifacts target/clean --out target/r3 --version 3 --days 89
-python3 -m json.tool target/r3/catalog.json
+python3 -IB ../builder/build.py --artifacts target/clean --out target/r4 --version 4 --days 89
+python3 -m json.tool target/r4/catalog.json
 python3 -IB - <<'PY'
 import hashlib, json, pathlib
-entries = json.loads(pathlib.Path("target/r3/catalog.json").read_bytes())["entries"]
+entries = json.loads(pathlib.Path("target/r4/catalog.json").read_bytes())["entries"]
 print(hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()).hexdigest())
 PY
 ```
@@ -81,14 +89,14 @@ Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and out
 For a new package release, sign the reviewed catalog and stage the allowlisted files.
 
 ```sh
-python3 -IB release.py prepare --input target/r3 --out target/site-r3 \
+python3 -IB release.py prepare --input target/r4 --out target/site-r4 \
   --key "$EXTERNAL_ED25519_KEY"
 ```
 
 For a lifetime renewal with the same packages, use a clean and up-to-date checkout of `gh-pages` at `target/pages`. Run the following command before the previous catalog expires. It checks the previous signature, increases the revision by one, verifies each entry and object, and signs a new catalog with a later expiry. Expired releases require a full build. The maximum lifetime is 90 days.
 
 ```sh
-python3 -IB release.py renew --site target/pages --days 89 --out target/site-r3 \
+python3 -IB release.py renew --site target/pages --days 89 --out target/site-r4 \
   --key "$EXTERNAL_ED25519_KEY"
 ```
 
@@ -97,14 +105,17 @@ python3 -IB release.py renew --site target/pages --days 89 --out target/site-r3 
 GitHub Pages serves the root of `gh-pages` with HTTPS enforced. Use a clean worktree and a fast-forward push. Keep objects required by older unexpired catalogs. Never publish the working directory or place credentials in the Pages branch.
 
 ```sh
-python3 -IB release.py verify --site target/site-r3 --revision 3
+python3 -IB release.py verify --site target/site-r4 --revision 4
 git -C target/pages pull --ff-only
 git -C target/pages status --short --branch
-cp -a target/site-r3/. target/pages/
-python3 -IB release.py verify --site target/pages --revision 3
+cp -a target/site-r4/. target/pages/
+if [ ! -f target/site-r4/stable/linux-x86_64/icons.pack ]; then
+  rm -f target/pages/stable/linux-x86_64/icons.pack
+fi
+python3 -IB release.py verify --site target/pages --revision 4
 git -C target/pages add -- .nojekyll index.html hub.js distributions.json style.css mark.svg observatory.svg \
   notices stable.pub stable/linux-x86_64
 git -C target/pages diff --cached --stat
 ```
 
-Check the staged paths and compare the revision with the latest published one. Commit the reviewed Pages changes and push `gh-pages` to `origin`. Wait for deployment, then run `python3 -IB release.py verify --online --revision 3` and the Desktop clean-profile installation test. To correct a release, publish a higher revision. Desktop refuses a rollback or conflicting catalog bytes at an accepted revision.
+Check the staged paths and compare the revision with the latest published one. Commit the reviewed Pages changes and push `gh-pages` to `origin`. Wait for deployment, then run `python3 -IB release.py verify --online --revision 4` and the Desktop clean-profile installation test. To correct a release, publish a higher revision. Desktop refuses a rollback or conflicting catalog bytes at an accepted revision.

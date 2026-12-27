@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
+import artwork
 from distributions import ASSETS, check_inputs, digest, pins
 from review import INDEX_LIMIT, PACKAGE_LIMIT, MANIFEST, inspect_file, read_registry, regular, require
 
@@ -145,11 +146,18 @@ def validate(data, read_object, destination=None):
     return catalog
 
 
-def renewed_index(source, days):
+def verified_icons(read, catalog):
+    expected = {runtime: item["files"][artwork.ICON]
+                for runtime, item in pins(ROOT)["packages"].items() if artwork.ICON in item["files"]}
+    if not expected:
+        return {}
+    return artwork.decode(catalog, read("icons.pack", artwork.PACK_LIMIT), expected, check_signature)
+
+
+def renewed_index(data, signature, days):
     """Renew the lifetime of a signed release without rebuilding any plugin."""
     require(1 <= days <= 90, "Choose a lifetime between 1 and 90 days")
-    data = regular(source, "catalog.json", INDEX_LIMIT)
-    check_signature(data, regular(source, "catalog.sig", 64))
+    check_signature(data, signature)
     catalog = json.loads(data)
     now = int(time.time())
     expires = now + days * 86400
@@ -167,18 +175,20 @@ def prepare(source, output, key, renew_days=None):
     require(not output.exists() and not output.is_symlink(), "Use a new output directory")
     require(not source.is_symlink(), "Refusing a symlinked input directory")
     output.parent.mkdir(parents=True, exist_ok=True)
-    data = (regular(source, "catalog.json", INDEX_LIMIT) if renew_days is None
-            else renewed_index(source, renew_days))
+    original = regular(source, "catalog.json", INDEX_LIMIT)
+    data = (original if renew_days is None else
+            renewed_index(original, regular(source, "catalog.sig", 64), renew_days))
     with tempfile.TemporaryDirectory(dir=output.parent) as scratch:
         site = Path(scratch) / "site"
         channel = site / CHANNEL
         (channel / "objects").mkdir(parents=True)
         catalog = validate(data, lambda name, size: regular(source, name, size), channel)
         if renew_days is None:
-            check_inputs(ROOT, catalog)
+            icons = check_inputs(ROOT, catalog)
             web = ROOT.parent / "website"
         else:
             # Renew an existing signed release with its already published assets.
+            icons = verified_icons(lambda name, size: regular(source, name, size), original)
             web = source.parents[1]
         for name, content in website_assets(lambda name, size: regular(web, name, size)).items():
             (site / name).write_bytes(content)
@@ -187,6 +197,9 @@ def prepare(source, output, key, renew_days=None):
             (site / "notices" / name).write_bytes(regular(ROOT / "notices", name, 128 * 1024))
         (site / ".nojekyll").touch()
         (site / "stable.pub").write_bytes(regular(ROOT, "stable.pub", 65))
+        if icons:
+            payload = artwork.encode(data, icons)
+            (channel / "icons.pack").write_bytes(sign(payload, key, output) + payload)
         (channel / "catalog.json").write_bytes(data)
         (channel / "catalog.sig").write_bytes(sign(data, key, output))
         site.rename(output)
@@ -200,6 +213,7 @@ def verify(read, revision=None):
     require(read("stable.pub", 65) == (ROOT / "stable.pub").read_bytes(),
             "Website key differs from the local trust root")
     website_assets(read)
+    verified_icons(lambda name, size: read(CHANNEL + "/" + name, size), data)
     for name in NOTICES:
         require(read("notices/" + name, 128 * 1024) == regular(ROOT / "notices", name, 128 * 1024),
                 f"Package notice is stale: {name}")

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
+from artwork import ICON, validate_png
 from review import INDEX_LIMIT, directory, regular, require
 
 ASSETS = ("index.html", "hub.js", "style.css", "mark.svg", "observatory.svg", "distributions.json")
@@ -33,7 +34,10 @@ def pins(root):
         keys = {"revision", "files"} if site else {"id", "revision", "files"}
         require(set(record) == keys and re.fullmatch("[a-f0-9]{40}", record["revision"]),
                 f"Invalid distribution revision for {label}")
-        require(set(record["files"]) == set(ASSETS if site else RECIPE_FILES)
+        files = set(ASSETS if site else RECIPE_FILES)
+        if not site and ICON in record["files"]:
+            files.add(ICON)
+        require(set(record["files"]) == files
                 and all(re.fullmatch("[a-f0-9]{64}", pin) for pin in record["files"].values()),
                 f"Invalid distribution file hashes for {label}")
         if not site:
@@ -50,6 +54,7 @@ def check_inputs(root, catalog):
     entries = catalog["entries"]
     require(len(packages) == len(entries) and set(packages) == {e["id"] for e in entries},
             "Catalog and registered distribution IDs differ")
+    icons = {}
     for entry in entries:
         record = packages[entry["id"]]
         name = record["id"]
@@ -57,7 +62,11 @@ def check_inputs(root, catalog):
         for file, pin in record["files"].items():
             data = regular(root.parent / name, file, LIMIT)
             require(digest(data) == pin, f"Unreviewed changes in {name}/{file}")
-            documents.append((file, tomllib.loads(data.decode())))
+            if file == ICON:
+                validate_png(data)
+                icons[entry["id"]] = data
+            else:
+                documents.append((file, tomllib.loads(data.decode())))
         expected = {
             "package.toml": dict(schema=1, id=name, runtime_id=entry["id"], kind=entry["kind"],
                                  version=entry["version"], target=catalog["target"],
@@ -67,7 +76,10 @@ def check_inputs(root, catalog):
                                   summary=entry.get("description", ""),
                                   developer=name.rsplit(".", 1)[0]),
         }
+        if ICON in record["files"]:
+            expected["metainfo.toml"]["icon"] = ICON
         require(dict(documents) == expected, f"Distribution metadata differs for {name}")
+    return icons
 
 
 def record(repo, files):
@@ -96,8 +108,14 @@ def propose(root, names):
         repo = root / name
         pkg = tomllib.loads(regular(repo, "package.toml", LIMIT).decode())
         require(pkg["id"] == name, "The package ID must match its repository")
+        meta = tomllib.loads(regular(repo, "metainfo.toml", LIMIT).decode())
+        files = RECIPE_FILES
+        if "icon" in meta:
+            require(meta["icon"] == ICON, "Unexpected listing icon path")
+            validate_png(regular(repo, ICON, LIMIT))
+            files += (ICON,)
         lines.extend(["", f'[packages.{json.dumps(pkg["runtime_id"])}]',
-                      f'id = "{name}"', *record(repo, RECIPE_FILES)])
+                      f'id = "{name}"', *record(repo, files)])
     return "\n".join(lines)
 
 

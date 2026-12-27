@@ -1,16 +1,76 @@
 """Verify release boundaries with temporary keys and synthetic data."""
 from pathlib import Path
 import json
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
 from unittest.mock import patch
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import artwork
+import distributions
 import review
 import release
+
+
+PIXELS = (b"\x00" + b"\x37\x68\xba\xff" * 128) * 128
+
+
+def chunk(kind, value=b""):
+    return struct.pack(">I", len(value)) + kind + value + struct.pack(">I", zlib.crc32(kind + value))
+
+
+def tile(*, width=128, height=128, depth=8, color=6, interlace=0, extra=b"", stream=None):
+    header = struct.pack(">IIBBBBB", width, height, depth, color, 0, 0, interlace)
+    if stream is None:
+        stream = zlib.compress(PIXELS)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + extra
+            + chunk(b"IDAT", stream[:8]) + chunk(b"IDAT", stream[8:]) + chunk(b"IEND"))
+
+
+class ArtworkTests(unittest.TestCase):
+    def test_static_rgba_png_with_split_data_chunks(self):
+        artwork.validate_png(tile())
+        for change in (dict(width=127), dict(height=129), dict(depth=16), dict(color=2),
+                       dict(interlace=1)):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "128"):
+                artwork.validate_png(tile(**change))
+
+    def test_rejects_metadata_animation_and_invalid_framing(self):
+        for kind, value in ((b"tEXt", b"author\0test"), (b"eXIf", b"test"),
+                            (b"iCCP", b"profile\0\0" + zlib.compress(b"test")),
+                            (b"acTL", struct.pack(">II", 2, 0))):
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "chunk"):
+                artwork.validate_png(tile(extra=chunk(kind, value)))
+        data = tile()
+        oversized = tile(stream=zlib.compress(PIXELS, level=0))
+        self.assertGreater(len(oversized), artwork.ICON_LIMIT)
+        for name, bad in (("oversized", oversized), ("trailing", data + b"extra"),
+                          ("incomplete", data[:-12]), ("checksum", data[:-1] + b"\x00")):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                artwork.validate_png(bad)
+
+    def test_valid_chunk_checksums_cannot_hide_bad_pixel_data(self):
+        stream = zlib.compress(PIXELS)
+        for name, bad in (("invalid deflate", b"broken"), ("truncated", stream[:-1]),
+                          ("extra stream", stream + stream), ("short row", zlib.compress(PIXELS[:-1])),
+                          ("extra byte", zlib.compress(PIXELS + b"x")),
+                          ("invalid filter", zlib.compress(b"\x05" + PIXELS[1:]))):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                artwork.validate_png(tile(stream=bad))
+
+    def test_pack_budget_includes_signature(self):
+        icons = {"test": tile()}
+        body = artwork.encode(b"catalog", icons)
+        with patch.object(artwork, "PACK_LIMIT", len(body) + 63):
+            with self.assertRaisesRegex(ValueError, "exceeds"):
+                artwork.encode(b"catalog", icons)
+            with self.assertRaisesRegex(ValueError, "size"):
+                artwork.decode(b"catalog", bytes(64) + body, {}, self.fail)
 
 
 class ReleaseTests(unittest.TestCase):
@@ -70,6 +130,115 @@ class ReleaseTests(unittest.TestCase):
             'schema = 1\n[website]\n' + record(self.web)
             + '[packages.test]\nid = "org.example.Test"\n' + record(self.recipe))
 
+    def add_icon(self, data=None):
+        with (self.recipe / "metainfo.toml").open("a") as metadata:
+            metadata.write('icon = "icon.png"\n')
+        (self.recipe / "icon.png").write_bytes(tile() if data is None else data)
+        self.pin_inputs()
+
+    def test_listing_icon_requires_matching_metadata_and_reviewed_bytes(self):
+        self.assertEqual(distributions.check_inputs(self.repo, self.header), {})
+        icon = self.recipe / "icon.png"
+        icon.write_bytes(tile())
+        self.pin_inputs()
+        with self.assertRaisesRegex(ValueError, "metadata differs"):
+            distributions.check_inputs(self.repo, self.header)
+        self.add_icon()
+        self.assertEqual(distributions.check_inputs(self.repo, self.header), {"test": tile()})
+        icon.write_bytes(tile(stream=zlib.compress(bytes(len(PIXELS)))))
+        with self.assertRaisesRegex(ValueError, "Unreviewed changes"):
+            self.prepare()
+        self.assertFalse(self.site.exists())
+        icon.unlink()
+        self.pin_inputs()
+        with self.assertRaisesRegex(ValueError, "metadata differs"):
+            distributions.check_inputs(self.repo, self.header)
+
+    def test_invalid_artwork_cannot_be_approved_by_updating_the_hash(self):
+        self.add_icon(tile(extra=chunk(b"tEXt", b"author\0test")))
+        with self.assertRaisesRegex(ValueError, "chunk"):
+            self.prepare()
+        self.assertFalse(self.site.exists())
+
+    def test_proposal_records_only_an_explicit_local_png(self):
+        with patch.object(distributions, "record", return_value=[]) as record:
+            def propose():
+                distributions.propose(self.repo.parent, [self.recipe.name])
+
+            propose()
+            record.assert_called_with(self.recipe, distributions.RECIPE_FILES)
+            self.add_icon()
+            (self.recipe / "icon.svg").write_text("<svg/>")
+            propose()
+            record.assert_called_with(self.recipe, (*distributions.RECIPE_FILES, "icon.png"))
+            icon = self.recipe / "icon.png"
+            original = icon.rename(self.repo.parent / "outside.png")
+            icon.symlink_to(original)
+            with self.assertRaises((ValueError, OSError)):
+                propose()
+            meta = self.recipe / "metainfo.toml"
+            meta.write_text(meta.read_text().replace('"icon.png"', '"../outside.png"'))
+            with self.assertRaisesRegex(ValueError, "icon path"):
+                propose()
+
+    def test_verified_icons_survive_renewal_without_siblings_and_rebind_to_new_bytes(self):
+        self.add_icon()
+        self.prepare()
+        self.web.rename(self.web.with_name("hidden-website"))
+        self.recipe.rename(self.recipe.with_name("hidden-recipe"))
+        self.assertEqual(self.verify(), self.header)
+        self.assertEqual([p.name for p in (self.channel / "objects").iterdir()], [self.obj])
+        old_pack = (self.channel / "icons.pack").read_bytes()
+        old_index = (self.channel / "catalog.json").read_bytes()
+        pins = {"test": release.digest(tile())}
+        self.assertEqual(artwork.decode(old_index, old_pack, pins, release.check_signature),
+                         {"test": tile()})
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            artwork.decode(old_index + b"\n", old_pack, pins, release.check_signature)
+
+        new = self.repo.parent / "renewed"
+        release.prepare(self.channel, new, self.key, renew_days=15)
+
+        def read(name, size):
+            return review.regular(new, name, size)
+
+        self.assertEqual(release.verify(read, revision=3)["entries"], self.header["entries"])
+        pack = new / release.CHANNEL / "icons.pack"
+        self.assertNotEqual(pack.read_bytes(), old_pack)
+        pack.write_bytes(old_pack)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            release.verify(read)
+
+    def test_damaged_or_missing_pack_blocks_verification_and_renewal(self):
+        self.add_icon()
+        self.prepare()
+        pack = self.channel / "icons.pack"
+        data = pack.read_bytes()
+        new = self.repo.parent / "renewed"
+        for offset in (0, 64):
+            changed = bytearray(data)
+            changed[offset] ^= 1
+            pack.write_bytes(changed)
+            with self.subTest(offset=offset), self.assertRaisesRegex(ValueError, "signature"):
+                self.verify()
+            with self.assertRaisesRegex(ValueError, "signature"):
+                release.prepare(self.channel, new, self.key, renew_days=15)
+            self.assertFalse(new.exists())
+        pack.unlink()
+        with self.assertRaises(FileNotFoundError):
+            self.verify()
+
+    def test_signed_pack_still_requires_the_reviewed_icons(self):
+        self.add_icon()
+        self.prepare()
+        index = (self.channel / "catalog.json").read_bytes()
+        changed = tile(stream=zlib.compress(bytes(len(PIXELS))))
+        for icons, reason in (({"different": tile()}, "icon set"), ({"test": changed}, "hash mismatch")):
+            body = artwork.encode(index, icons)
+            (self.channel / "icons.pack").write_bytes(release.sign(body, self.key, self.site) + body)
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.verify()
+
     def test_unrelated_recipe_links_block_signing_even_when_pinned(self):
         (self.web / "distributions.json").write_text(
             '{"schema":1,"packages":{"test":"org.example.Another"}}')
@@ -95,10 +264,14 @@ class ReleaseTests(unittest.TestCase):
 
     def test_verification_and_renewal_need_no_sibling_repositories(self):
         self.prepare()
+        self.assertFalse((self.channel / "icons.pack").exists())
         self.web.rename(self.web.with_name("hidden-website"))
         self.recipe.rename(self.recipe.with_name("hidden-recipe"))
         self.assertEqual(self.verify(), self.header)
-        release.prepare(self.channel, self.repo.parent / "new", self.key, renew_days=15)
+        new = self.repo.parent / "new"
+        release.prepare(self.channel, new, self.key, renew_days=15)
+        self.assertFalse((new / release.CHANNEL / "icons.pack").exists())
+        self.assertEqual(release.verify(lambda n, size: review.regular(new, n, size))["version"], 3)
 
     def prepare(self):
         (self.source / "catalog.json").write_text(json.dumps(self.header))
