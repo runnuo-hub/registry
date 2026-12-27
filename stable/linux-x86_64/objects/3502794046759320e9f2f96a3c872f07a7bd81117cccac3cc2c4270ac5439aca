@@ -1,0 +1,15 @@
+schema_version = 2
+requires_host = ">=0.0.2, <1"
+id = "preflight"
+name = "Pre-flight Release Gate"
+version = "0.1.0"
+description = "Deterministic workspace scan, parallel security/readiness audit, and live human release gate."
+authors = ["Runnuo"]
+
+[provides]
+agents = ["auditor"]
+workflows = ["preflight", "quick-check"]
+
+[dependencies]
+tools = ["filesystem"]
+agents = ["explore"]

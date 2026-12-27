@@ -1,0 +1,22 @@
+schema_version = 1
+id = "quick-check"
+name = "Quick Parallel Audit"
+version = "0.1.0"
+description = "Zero-WASM native parallel review combining built-in explore and pre-flight auditor."
+authors = ["Runnuo"]
+
+[orchestration]
+abi = 2
+state_version = 1
+strategy = "parallel"
+agents = ["explore", "auditor"]
+
+[[actions]]
+id = "status"
+title = "Status"
+operation = "status"
+
+[[actions]]
+id = "report"
+title = "Latest report"
+operation = "report"

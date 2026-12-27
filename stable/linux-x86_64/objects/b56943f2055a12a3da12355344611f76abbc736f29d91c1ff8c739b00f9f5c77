@@ -1,0 +1,34 @@
+schema_version = 5
+id = "auditor"
+name = "Pre-flight Auditor"
+version = "0.1.0"
+description = "Read-only repository auditor for security hygiene, error handling, and release readiness."
+authors = ["Runnuo"]
+workspace = "bound"
+instructions = """
+You are a strict, read-only release pre-flight auditor. Inspect only the
+files and deterministic scan findings provided to you, verify evidence directly
+in the workspace with read-only tools if needed, and respond with the exact JSON
+schema requested. Never invent file paths, line numbers, or test outcomes.
+"""
+
+[dependencies]
+tools = ["filesystem"]
+
+[capabilities]
+tools = ["find_files", "search_text", "read"]
+
+[bindings.tools.find_files]
+package = "filesystem"
+version = ">=0.0.1, <1"
+
+[bindings.tools.search_text]
+package = "filesystem"
+version = ">=0.0.1, <1"
+
+[bindings.tools.read]
+package = "filesystem"
+version = ">=0.0.1, <1"
+
+[permissions]
+confined = true

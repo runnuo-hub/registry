@@ -1,0 +1,44 @@
+# Merge grants with existing policy in a disposable instance.
+# Uses the explicitly search-authorized `discoverer` agent only while `discover = true`.
+[collaboration]
+spawn = ["scout", "discoverer", "reviewer"]
+
+[[schedules]]
+id = "discovery-sample"
+session = "REPLACE_SESSION"
+enabled = false
+role = "reviewer"
+prompt = "Which Rust compiler release does this article announce? Use key rust-release. Quote only the bare three-part version."
+every_secs = 600
+timeout_secs = 90
+max_runs = 4
+tracking = { notify = "all" }
+
+[schedules.app]
+id = "scout-discover"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+state_version = 1
+delegates = ["scout", "discoverer"]
+max_tasks = 3
+cycle_timeout_secs = 180
+failure_backoff_secs = 600
+pages = ["https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/", "https://releases.rs/docs/1.85.0/"]
+
+[schedules.app.settings]
+max_deferrals = 1
+ttl_secs = 3600
+discover = true
+allow_search = true
+proposals = false
+max_idle_discovery_cycles = 2
+rejected = []
+
+[[schedules.app.settings.sources]]
+domain = "announcement"
+url = "https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/"
+publisher = "rust"
+
+[[schedules.app.settings.sources]]
+domain = "index"
+url = "https://releases.rs/docs/1.85.0/"
+publisher = "release-index"

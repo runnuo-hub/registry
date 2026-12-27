@@ -1,0 +1,36 @@
+schema_version = 1
+id = "opencode-go"
+name = "OpenCode Go"
+version = "0.0.1"
+description = "OpenCode Go subscription surface (opencode.ai/zen/go/v1) with portable Responses & usage quota"
+
+root_url = "https://opencode.ai/zen/go/v1"
+default_protocol = "openai-responses"
+dialect = "portable"
+user_agent = "opencode/2.0.32"
+display_policy = "structural"
+responses_state = "stateless"
+retry_profile = "relay"
+
+[session_headers]
+"x-opencode-session" = "{session_id}"
+"x-opencode-client" = "cli"
+"x-opencode-request" = "req_{request_id}"
+
+[catalog]
+source = "wasm"
+
+[auth]
+api_key_env = "OPENCODE_API_KEY"
+
+[wasm]
+module = "plugin.wasm"
+hooks = ["fetch_catalog", "fetch_usage"]
+timeout_ms = 15000
+max_fuel = 50_000_000
+
+[permissions]
+allow_domains = ["opencode.ai"]
+
+[transport.unary]
+http_version = "http1-only"

@@ -1,0 +1,27 @@
+schema_version = 1
+id = "review"
+name = "Review"
+version = "0.3.0"
+description = "Run independent correctness and test coverage reviews of a proposed change."
+preset = true
+
+[orchestration]
+abi = 2
+state_version = 1
+agents = ["explore"]
+change_keys = false
+
+[[actions]]
+id = "status"
+title = "Status"
+operation = "status"
+
+[[actions]]
+id = "report"
+title = "Latest report"
+operation = "report"
+
+[[actions]]
+id = "run"
+title = "Request run"
+operation = "trigger"

@@ -1,0 +1,22 @@
+schema_version = 1
+id = "preflight"
+name = "Pre-flight Gate"
+version = "0.1.0"
+description = "ABI 3 workflow: deterministic read-only tool scan, parallel specialist review, and human approval gate when blockers appear."
+authors = ["Runnuo"]
+
+[orchestration]
+abi = 3
+state_version = 1
+agents = ["auditor"]
+change_keys = false
+
+[[actions]]
+id = "status"
+title = "Status"
+operation = "status"
+
+[[actions]]
+id = "report"
+title = "Latest report"
+operation = "report"

@@ -1,0 +1,270 @@
+schema_version = 1
+id = "web"
+name = "Web Search & Page Reader"
+version = "0.0.1"
+description = "Search the web and read the contents of public web pages."
+runtime = "stdio"
+command = ["bin/nuo-tool-web"]
+
+[permissions]
+confined = true
+network = true
+config = true
+
+[provides]
+tools = ["read_url", "search_web"]
+
+[ui.search_web]
+contract = "web.search@1"
+[ui.search_web.extensions]
+cli = "web-cli"
+desktop = "web-desktop"
+
+# The plugin owns its configuration contract: which backends it offers, which
+# of them authenticate, and which environment variables satisfy those
+# credentials. A settings client renders these fields; the host validates
+# updates against them and derives `config_ready` availability and the
+# `config_timeout` budget from them. Field ids are the keys of the resolved
+# configuration map the host forwards to this process.
+
+[[config.groups]]
+id = "search"
+title = "Web Search"
+description = "Backend that answers search_web"
+
+[[config.groups]]
+id = "reader"
+title = "Web Reader"
+description = "Backend that answers read_url"
+
+# --- search axis -----------------------------------------------------------
+
+[[config.fields]]
+id = "search.provider"
+group = "search"
+label = "Provider"
+description = "Search backend. Queries leave the machine for the selected service."
+kind = "enum"
+default = "exa"
+options = [
+  { id = "exa", label = "Exa", description = "Hosted semantic search" },
+  { id = "parallel", label = "Parallel", description = "Hosted agent search" },
+  { id = "duckduckgo", label = "DuckDuckGo", description = "Keyless HTML search" },
+  { id = "searxng", label = "SearXNG", description = "Self-hosted privacy metasearch" },
+  { id = "tavily", label = "Tavily", description = "Hosted search for agents" },
+  { id = "bocha", label = "Bocha", description = "Hosted AI search" },
+  { id = "serper", label = "Serper", description = "Google SERP API" },
+  { id = "brave", label = "Brave Search", description = "Independent web index" },
+  { id = "deepseek", label = "DeepSeek Search", description = "DeepSeek web index with summaries" },
+  { id = "native", label = "Native", description = "Self-hosted native-search-reader" },
+  { id = "disabled", label = "Disabled", description = "Disable web search" },
+]
+
+[[config.fields]]
+id = "search.native.base_url"
+group = "search"
+label = "Service base URL"
+description = "Native Search Reader (WEB_TOOL_BASE_URL)"
+kind = "secret"
+env = "WEB_TOOL_BASE_URL"
+required = true
+when = { field = "search.provider", equals = "native" }
+
+[[config.fields]]
+id = "search.native.token"
+group = "search"
+label = "API token"
+description = "Native Search Reader (WEB_TOOL_API_KEY)"
+kind = "secret"
+env = "WEB_TOOL_API_KEY"
+required = true
+when = { field = "search.provider", equals = "native" }
+
+[[config.fields]]
+id = "search.endpoint"
+group = "search"
+label = "Endpoint"
+description = "SearXNG JSON endpoint, e.g. http://localhost:8080/search"
+kind = "text"
+required = true
+when = { field = "search.provider", equals = "searxng" }
+
+[[config.fields]]
+id = "search.exa.token"
+group = "search"
+label = "API token"
+description = "Optional; the default endpoint works anonymously"
+kind = "secret"
+env = "EXA_API_KEY"
+when = { field = "search.provider", equals = "exa" }
+
+[[config.fields]]
+id = "search.parallel.token"
+group = "search"
+label = "API token"
+description = "Optional; the default endpoint works anonymously"
+kind = "secret"
+env = "PARALLEL_API_KEY"
+when = { field = "search.provider", equals = "parallel" }
+
+[[config.fields]]
+id = "search.tavily.token"
+group = "search"
+label = "API token"
+description = "Required for Tavily"
+kind = "secret"
+env = "TAVILY_API_KEY"
+required = true
+when = { field = "search.provider", equals = "tavily" }
+
+[[config.fields]]
+id = "search.bocha.token"
+group = "search"
+label = "API token"
+description = "Required for Bocha"
+kind = "secret"
+env = "BOCHA_API_KEY"
+required = true
+when = { field = "search.provider", equals = "bocha" }
+
+[[config.fields]]
+id = "search.serper.token"
+group = "search"
+label = "API token"
+description = "Required for Serper"
+kind = "secret"
+env = "SERPER_API_KEY"
+required = true
+when = { field = "search.provider", equals = "serper" }
+
+[[config.fields]]
+id = "search.brave.token"
+group = "search"
+label = "API token"
+description = "Required for Brave Search"
+kind = "secret"
+env = "BRAVE_SEARCH_API_KEY"
+required = true
+when = { field = "search.provider", equals = "brave" }
+
+[[config.fields]]
+id = "search.deepseek.token"
+group = "search"
+label = "API token"
+description = "Required for DeepSeek Search"
+kind = "secret"
+env = "DEEPSEEK_API_KEY"
+required = true
+when = { field = "search.provider", equals = "deepseek" }
+
+[[config.fields]]
+id = "timeout_secs"
+group = "search"
+label = "Timeout"
+description = "Per-request budget shared by search_web and read_url"
+kind = "number"
+default = 20
+min = 1
+max = 120
+step = 5
+unit = "seconds"
+
+# --- reader axis -----------------------------------------------------------
+
+[[config.fields]]
+id = "reader.provider"
+group = "reader"
+label = "Provider"
+description = "Page-content backend. Hosted readers forward the URL to a third party."
+kind = "enum"
+default = "disabled"
+options = [
+  { id = "jina", label = "Jina Reader", description = "Rendered page extraction to Markdown" },
+  { id = "firecrawl", label = "Firecrawl", description = "Hosted scrape with JavaScript rendering" },
+  { id = "deepseek", label = "DeepSeek Fetch", description = "DeepSeek page fetch as Markdown" },
+  { id = "native", label = "Native", description = "Self-hosted native-search-reader" },
+  { id = "disabled", label = "Disabled", description = "Disable page reading" },
+]
+
+[[config.fields]]
+id = "reader.max_tokens"
+group = "reader"
+label = "Page token limit"
+description = "Larger pages are truncated and cannot establish complete page evidence. Increasing this limit can increase model costs."
+kind = "number"
+default = 4000
+min = 1000
+max = 8000
+step = 1000
+unit = "tokens"
+
+[[config.fields]]
+id = "reader.native.base_url"
+group = "reader"
+label = "Service base URL"
+description = "Native Search Reader (WEB_TOOL_BASE_URL)"
+kind = "secret"
+env = "WEB_TOOL_BASE_URL"
+required = true
+when = { field = "reader.provider", equals = "native" }
+
+[[config.fields]]
+id = "reader.native.token"
+group = "reader"
+label = "API token"
+description = "Native Search Reader (WEB_TOOL_API_KEY)"
+kind = "secret"
+env = "WEB_TOOL_API_KEY"
+required = true
+when = { field = "reader.provider", equals = "native" }
+
+[[config.fields]]
+id = "reader.native.mode"
+group = "reader"
+label = "Rendering mode"
+kind = "enum"
+default = "auto"
+options = [
+  { id = "auto", label = "Automatic browser fallback" },
+  { id = "fast", label = "Fast extraction only" },
+  { id = "browser", label = "Always render in browser" },
+]
+when = { field = "reader.provider", equals = "native" }
+
+[[config.fields]]
+id = "reader.jina.exclude_navigation"
+group = "reader"
+label = "Exclude navigation"
+description = "Ask Jina to omit navigation landmarks from Markdown. Leave off when researching indexes or menus."
+kind = "bool"
+default = false
+when = { field = "reader.provider", equals = "jina" }
+
+[[config.fields]]
+id = "reader.jina.token"
+group = "reader"
+label = "API token"
+description = "Optional; raises the anonymous rate limit"
+kind = "secret"
+env = "JINA_API_KEY"
+when = { field = "reader.provider", equals = "jina" }
+
+[[config.fields]]
+id = "reader.firecrawl.token"
+group = "reader"
+label = "API token"
+description = "Required for Firecrawl"
+kind = "secret"
+env = "FIRECRAWL_API_KEY"
+required = true
+when = { field = "reader.provider", equals = "firecrawl" }
+
+[[config.fields]]
+id = "reader.deepseek.token"
+group = "reader"
+label = "API token"
+description = "Required for DeepSeek Fetch"
+kind = "secret"
+env = "DEEPSEEK_API_KEY"
+required = true
+when = { field = "reader.provider", equals = "deepseek" }

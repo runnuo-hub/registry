@@ -1,0 +1,13 @@
+schema_version = 2
+requires_host = ">=0.0.2, <1"
+id = "scout"
+name = "Scout"
+version = "0.4.0"
+description = "Monitor public sources and report changes with supporting evidence."
+
+[provides]
+agents = ["scout", "discoverer", "reviewer"]
+workflows = ["scout", "scout-discover"]
+
+[dependencies]
+tools = ["web"]

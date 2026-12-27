@@ -1,0 +1,80 @@
+schema_version = 1
+id = "opendesign-go"
+name = "OpenDesign Go"
+version = "0.0.1"
+description = "OpenDesign Cloud API gateway (amr-link.open-design.ai/v1)"
+
+root_url = "https://amr-link.open-design.ai/v1"
+default_protocol = "openai-chat-completions"
+dialect = "standard"
+display_policy = "native"
+responses_state = "stateless"
+retry_profile = "relay"
+
+models = [
+    "deepseek-v4.1-flash",
+    "deepseek-v4.1-flash-eco",
+    "deepseek-v4-flash",
+    "deepseek-v4-flash-vision-exp",
+    "deepseek-v4-pro",
+    "claude-haiku-5.5",
+    "gpt-6-luna",
+    "glm-5.3-flash",
+    "glm-5.3-flashx",
+    "kimi-k2.7-code",
+    "mimo-v2.6-flash",
+    "mimo-v2.6-pro",
+    "minimax-m3.1-flash",
+    "minimax-m4",
+    "hy4-preview",
+]
+
+[catalog]
+source = "wasm"
+
+# `/v1/models` publishes limits and modalities but no reasoning ladder, so the
+# shared OpenAI parser cannot see `reasoning.effort`. This package's catalog
+# hook enriches the live snapshot with each route's verified ladder, which is
+# route-scoped: it can differ from the vendor package that owns the same wire
+# id without changing that package's baseline.
+[[baselines]]
+# This id is not declared by any other shipped package, so the offline seed
+# needs its own row. The other seeded ids resolve through the package that owns
+# them until the first catalog sync; the hook above then supplies the
+# OpenDesign-specific effort ladder for every route.
+id = "deepseek-v4.1-flash-eco"
+family = "deepseek"
+context_window = 1_048_000
+max_output_tokens = 128_000
+reasoning = "reasoning_content"
+tool_call = true
+vision = false
+effort_levels = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"]
+
+[[baselines]]
+id = "claude-haiku-5.5"
+family = "claude"
+context_window = 1_000_000
+max_output_tokens = 128_000
+reasoning = "adaptive"
+tool_call = true
+vision = true
+effort_levels = ["low", "medium", "high", "xhigh", "max"]
+
+[[baselines]]
+id = "glm-5.3-flashx"
+family = "glm"
+context_window = 1_000_000
+max_output_tokens = 32_000
+reasoning = "reasoning_content"
+tool_call = true
+vision = true
+effort_levels = ["none", "low", "medium", "high"]
+
+[wasm]
+module = "plugin.wasm"
+hooks = ["fetch_catalog"]
+timeout_ms = 15000
+
+[permissions]
+allow_domains = ["amr-link.open-design.ai"]

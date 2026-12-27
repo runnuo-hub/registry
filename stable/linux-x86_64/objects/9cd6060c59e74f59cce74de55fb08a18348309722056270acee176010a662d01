@@ -1,0 +1,14 @@
+schema_version = 1
+id = "code-query"
+name = "Code Query"
+version = "0.0.1"
+description = "Tree-sitter structural queries (outline, symbol, find) across source files"
+runtime = "stdio"
+command = ["bin/nuo-tool-code-query"]
+
+[permissions]
+confined = true
+fs_read = true
+
+[provides]
+tools = ["code_query"]

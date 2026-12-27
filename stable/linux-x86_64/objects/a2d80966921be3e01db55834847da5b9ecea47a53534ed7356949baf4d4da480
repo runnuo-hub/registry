@@ -1,0 +1,17 @@
+[collaboration]
+spawn = ["explore"]
+
+[[schedules]]
+id = "audit-example"
+enabled = false
+session = "REPLACE_SESSION"
+role = "explore"
+prompt = "Review this change to the timeout default from 30 seconds to 60 seconds."
+every_secs = 600
+max_runs = 1
+
+[schedules.app]
+id = "review"
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+state_version = 1
+max_tasks = 2
