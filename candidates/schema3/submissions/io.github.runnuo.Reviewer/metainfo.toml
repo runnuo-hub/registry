@@ -1,5 +1,0 @@
-schema = 1
-id = "io.github.runnuo.Reviewer"
-name = "Evidence reviewer"
-summary = "Summarize accepted evidence for a monitoring report."
-developer = "io.github.runnuo"

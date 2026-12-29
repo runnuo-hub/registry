@@ -1,5 +1,0 @@
-schema = 1
-id = "io.github.runnuo.ScoutMonitor"
-name = "Scout"
-summary = "Monitor public sources and report changes with supporting evidence."
-developer = "io.github.runnuo"

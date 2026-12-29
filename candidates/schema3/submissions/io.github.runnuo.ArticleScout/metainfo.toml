@@ -1,5 +1,0 @@
-schema = 1
-id = "io.github.runnuo.ArticleScout"
-name = "Article scout"
-summary = "Read public articles and collect evidence for a monitoring question."
-developer = "io.github.runnuo"
