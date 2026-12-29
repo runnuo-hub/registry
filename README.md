@@ -10,6 +10,7 @@ Use a Nuo Desktop build with Discover catalog schema 2 and the Nuo Hub trust roo
 
 - For Command Code GOAT, select **Connect provider → Command Code GOAT**, approve the package, enter the key in Desktop and choose a model. The website never needs a key.
 - For software development, open **Scenarios → Development** and review the developer agent and its required tools together.
+- For product & UI design or visual diagramming, search for `designer` (Product & UI Designer) and `canvas` (Canvas & Diagrams) in **Extensions**.
 - For workflows, use **Workflows** in Extensions. Installing a revision leaves activation and scheduling to the owner. Review dependencies and grant access explicitly in the local application.
 
 Installation requires Desktop's private plugin runtime or an owner connection to a compatible local server. A native tool can run with the account's privileges. Catalog signing authenticates the registry's release. It does not isolate the program or verify an upstream service's endorsement.
@@ -33,7 +34,7 @@ The verifier rejects redirects, checks the signature and lifetime, compares the 
 
 ## Repository layout
 
-The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 3 retains the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
+The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 4 retains the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
 
 [distributions.toml](distributions.toml) maps runtime IDs to these repositories. It pins a Git revision and the exact SHA-256 of each reviewed declaration and optional listing PNG. It also pins the public files from [website](https://github.com/runnuo-hub/website). Only approved website assets are staged alongside the signed catalog. The [builder](https://github.com/runnuo-hub/builder) produces unsigned artifacts. The registry contains the checks shared between building and release.
 
