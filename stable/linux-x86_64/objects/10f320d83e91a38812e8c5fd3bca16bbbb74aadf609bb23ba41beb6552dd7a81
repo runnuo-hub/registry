@@ -1,0 +1,9 @@
+schema_version = 1
+id = "preflight-suite"
+name = "Pre-flight Release Gate"
+version = "0.2.0"
+description = "Deterministic workspace scan, parallel security/readiness audit, and live human release gate."
+
+[members]
+agents = ["auditor"]
+workflows = ["preflight", "quick-check"]

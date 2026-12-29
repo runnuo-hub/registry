@@ -1,0 +1,9 @@
+schema_version = 1
+id = "scout-suite"
+name = "Scout"
+version = "0.5.0"
+description = "Monitor public sources and report changes with supporting evidence."
+
+[members]
+agents = ["scout", "discoverer", "reviewer"]
+workflows = ["scout-monitor", "scout-discover"]
