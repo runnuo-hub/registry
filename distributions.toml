@@ -2,8 +2,8 @@
 schema = 1
 
 [website]
-revision = "878dc3c441a8e7a1ce909668a2de8373c2966243"
-files = { "index.html" = "d34c31cf36415753b43389e3e0e746051543410c675a188df3b5b37fd389e50a", "hub.js" = "4074b8199f9e6ec3e80252c5ba058add9d5fcc1523a5809512dd5ae457254c69", "style.css" = "ed7286c6afb8831eefc7fabef40a23f522a906bd04053d680a2ab9043ec7fa7b", "mark.svg" = "149b4c74e833fb91806f9ab8c535dd9b2321f2573b5c7b6299a95638f3c8459b", "observatory.svg" = "ac00728f596f584c3a5a8644b0e8be2d41aef748829822942ed963a3ffa8a42f", "distributions.json" = "14d83a2c4ee49b2e0c824f8da35669075f256a2b8e0c0984b8a7cec1c1764567" }
+revision = "d4bba5c1c823c9527b5e050708a218c6701cfcbe"
+files = { "index.html" = "d34c31cf36415753b43389e3e0e746051543410c675a188df3b5b37fd389e50a", "hub.js" = "4074b8199f9e6ec3e80252c5ba058add9d5fcc1523a5809512dd5ae457254c69", "style.css" = "ed7286c6afb8831eefc7fabef40a23f522a906bd04053d680a2ab9043ec7fa7b", "mark.svg" = "149b4c74e833fb91806f9ab8c535dd9b2321f2573b5c7b6299a95638f3c8459b", "observatory.svg" = "ac00728f596f584c3a5a8644b0e8be2d41aef748829822942ed963a3ffa8a42f", "distributions.json" = "81870632e3407d5e89f5c5bfe8fcceedafe6ef7bd49719331096029bf4a30afc" }
 
 [packages."antigravity"]
 id = "io.github.runnuo.Antigravity"
@@ -75,10 +75,10 @@ id = "io.github.runnuo.Web"
 revision = "de9e058f6687539f555c07ab808b3a150623ad90"
 files = { "package.toml" = "51709be8dd05755879be3aa1857700c3a192d7ab4238f9f8bf921bbbf890e80e", "metainfo.toml" = "c5c50b475e43eb0bcca65091e763b6cb59dd0c188ba2d84307c4b5981185d106", "icon.png" = "d7a50bc2b69ead5bbf6bf03fd6cbd32ac42a416df54cf5e20c2d75378639a853" }
 
-[packages."code-query"]
-id = "io.github.runnuo.CodeQuery"
-revision = "fd8c4dc3e7ebe6ef48276e6a0b637ca58aa24da5"
-files = { "package.toml" = "1586ffbcb204bf2c6dc3a0e401a9928b73fde9ed60f1ae03ed2a3448331a0184", "metainfo.toml" = "dac7ecb642c10b916eae85d95fc8a718bc577d43bd99ca10f9c625ce2d63e2f2", "icon.png" = "cc86044953f8944a6e0253a0f6b6ae9f98760eebac05820792673190027922a1" }
+[packages."canvas"]
+id = "io.github.runnuo.Canvas"
+revision = "e0247dc7120e5f833a28febb526a4539546ac8e2"
+files = { "package.toml" = "6092aa09eb3afca21dcb54cb3e011543415ff40a4cda1bab3a864afdb17d33ba", "metainfo.toml" = "292cab3c21279989aaae3d121c5ac91d4d6e6c8d0eed2f3f5fc9c6e047f34eb6", "icon.png" = "9bb3ba3f9fe73a47bf2b219af127f1868833e62f86de4fe4b2c6b4b1df6fad11" }
 
 [packages."philosophy-corpus"]
 id = "io.github.runnuo.PhilosophyCorpus"
@@ -87,8 +87,13 @@ files = { "package.toml" = "1fa8ff35accb18c7c25e8b402623cd69c8ddb3255282e615b340
 
 [packages."developer"]
 id = "io.github.runnuo.Developer"
-revision = "4c78b63ad051a504bad683be17e861d6606767bc"
-files = { "package.toml" = "94e2f8f6be180b535abc3357884225ee06c233699804c7d69ef08ead34bfb354", "metainfo.toml" = "783d5956d5d275fac12f8591303692888a323840b57eeb684fa90df6ea2c6345", "icon.png" = "f4d824e6076123885c3de7ac8cc4a61d4dce06a51e4da55af5ff9917b3fed2f4" }
+revision = "7a1d467cb66769300525b44aa82627002e5d2cd4"
+files = { "package.toml" = "38db493e3d18cfd9b67de90a394dc1e19c80b876c74eb7a8aff483dfb15cd705", "metainfo.toml" = "783d5956d5d275fac12f8591303692888a323840b57eeb684fa90df6ea2c6345", "icon.png" = "f4d824e6076123885c3de7ac8cc4a61d4dce06a51e4da55af5ff9917b3fed2f4" }
+
+[packages."designer"]
+id = "io.github.runnuo.Designer"
+revision = "1aed5c185b87a8419cf076b18af2714874c9a720"
+files = { "package.toml" = "7c810a7ae811383dfacd57973678edf56fb09bb117b20255e6b760cc7cf72905", "metainfo.toml" = "c8043a771a346a507895644209ba3564963a4c7af890d78147d26fa12a7a155e", "icon.png" = "96b22fff74f2171e330c037d314569b29948022c84d418a4ebf1a385436e3720" }
 
 [packages."operator"]
 id = "io.github.runnuo.Operator"

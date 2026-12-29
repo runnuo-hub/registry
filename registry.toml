@@ -169,16 +169,16 @@ digest = "bc9e8ab1b0f5ea8c6b956f3750098d9080335c8f5e54749c043d1b03304b1da5"
 "bin/nuo-tool-web" = "58875ff92d40173ad557f174b61e49514b33998b663940fe184371878a835a84"
 
 [[package]]
-id = "code-query"
+id = "canvas"
 kind = "tool"
 version = "0.0.1"
 publisher = "Runnuo"
-source = "nuo-ext-code-query"
-commit = "6b8965bb56030cb6f294b457d72c753aa3c69589"
-digest = "16deeae0042f702f85bea6ab5de9d88b2a872b893b932ae513c782cac229dbaa"
+source = "nuo-ext-canvas"
+commit = "4758b6517994cb0090acc8c9f546cc78ffa58887"
+digest = "19a14ddc44fd5a9264386122a1352438b23d0ebb7aca10d40066821200de8bab"
 [package.files]
-"tool.toml" = "9cd6060c59e74f59cce74de55fb08a18348309722056270acee176010a662d01"
-"bin/nuo-tool-code-query" = "1b8c46333fbca3466d68103531d0dfee26fc6fae24d2f83ffc4a3b793b38c7c6"
+"tool.toml" = "6e74a6d8f5869f51fa25ceb9c7908a3088a105f2b4b148a83368ca785139a3a2"
+"bin/nuo-tool-canvas" = "5559bdacd75a9abf1ce383ec868924b693148650318f9b903c981adaa78b87b3"
 
 [[package]]
 id = "philosophy-corpus"
@@ -195,14 +195,26 @@ digest = "b16d7db63f00a96f10a54608b70eb51b435185fc1703b9a438f8cf39000b8866"
 [[package]]
 id = "developer"
 kind = "role"
-version = "0.0.1"
+version = "0.0.2"
 publisher = "Runnuo"
 source = "nuo-ext-developer"
-commit = "9f2ca3f6ca279f8436e20d7eca89c54f187b1b28"
-digest = "dc79e4afbe34f8df7a1c6079b5e60cee446a39b794cf2b3739495890f317f5b8"
+commit = "bd893b4ca702345b39387d06476b57f3c895f94e"
+digest = "f275e48c7fe29dcbab6ed6859fb923e3991fa8e2d23ab8dba4f8eafc6f8b5161"
 [package.files]
-"agent.toml" = "d648b23e3b7b05fff430894e08dafd759449fbc3f04021c04af1c65972f51705"
-"prompt.md" = "a24c2982b87efd413ef36a22dca4cdc6f441472ed374576265fcdbc5825ec916"
+"agent.toml" = "104d822d0ffc3a2b1365541d4ba33c64c81b321141863cf2237a4d213a9a350f"
+"prompt.md" = "9e9e8c20a0fd51b8af86fb051fa1d492985e35a81fa1885da1482ffa8147d8c9"
+
+[[package]]
+id = "designer"
+kind = "role"
+version = "0.0.1"
+publisher = "Runnuo"
+source = "nuo-ext-designer"
+commit = "2203ad6ef1cea6b0d1c3c9e4a391994abc773a2c"
+digest = "e3e2451f40a46d5094b7e415060be3d51ed2e7bd60d88641ff5923c080e6ae5e"
+[package.files]
+"agent.toml" = "8d2bd34ba07f77af08f5518ea3a189c55d52d7c54bfd048e3ace693fb99a0239"
+"prompt.md" = "1fcd24d7302ff69c56e93b44edcccf71e695398017f9e3cde0a60c101a057965"
 
 [[package]]
 id = "operator"
