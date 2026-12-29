@@ -1,0 +1,10 @@
+schema = 1
+id = "io.github.runnuo.QuickCheck"
+runtime_id = "quick-check"
+kind = "workflow"
+version = "0.1.0"
+target = "linux-x86_64"
+digest = "30cf7b8d01534ea62407875408e4acf9e3950ec68f21e9337a15887896807caa"
+
+[files]
+"plugin.toml" = "cde7d2c6b390ae8aee9c63aeb5927ca4ad512dc8a56607b1cc798dfb4fc535fb"

@@ -1,0 +1,12 @@
+schema = 1
+id = "io.github.runnuo.ScoutDiscover"
+runtime_id = "scout-discover"
+kind = "workflow"
+version = "0.4.0"
+target = "linux-x86_64"
+digest = "1d50fd971be9daefc7281a44c88832776d2def3c43470d0db1a17455502812aa"
+
+[files]
+"plugin.toml" = "7a11e084290b962b7aa8db247d37772f778a94dbe4c71d8d4456fe71a2d57f05"
+"app.wasm" = "80d13d32f89cbc8b9749e3bdd6925fe79d09b293ef01e6c552060c49b24d770e"
+"example.toml" = "d35e3cf02f034efaf4c9ad36dab9e385d7c1bb450b0449deff167e7da2473f27"

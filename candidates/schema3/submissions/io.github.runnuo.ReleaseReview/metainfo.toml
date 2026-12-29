@@ -1,0 +1,5 @@
+schema = 1
+id = "io.github.runnuo.ReleaseReview"
+name = "release-review"
+summary = "Review a release candidate for compatibility, verification and rollback readiness."
+developer = "io.github.runnuo"

@@ -1,0 +1,10 @@
+schema = 1
+id = "io.github.runnuo.Discoverer"
+runtime_id = "discoverer"
+kind = "agent"
+version = "0.1.0"
+target = "any"
+digest = "3c4b0d0e990378cf80a0399e56fb6addfee4b6d5d051296e945ac9bb63e91de8"
+
+[files]
+"agent.toml" = "4d9bee5e4d1f06fedbd61076b7b8754dcd74f4a7c23dae03a1490f4610729fa8"

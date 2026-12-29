@@ -136,6 +136,43 @@ class ReleaseTests(unittest.TestCase):
         (self.recipe / "icon.png").write_bytes(tile() if data is None else data)
         self.pin_inputs()
 
+    def test_signed_skill_and_native_art_take_precedence_over_listing(self):
+        self.add_icon()
+        image = tile(stream=zlib.compress(PIXELS, level=1))
+        self.assertNotEqual(image, tile())
+        document = (b"---\nname: test\ndescription: Example\nmetadata:\n"
+                    b"  version: '1.0.0'\n---\nFollow these instructions.")
+        files = {"SKILL.md": document, "icon.png": image}
+        pins = {name: release.digest(data) for name, data in files.items()}
+        for name, data in files.items():
+            (self.source / "objects" / pins[name]).write_bytes(data)
+        digest = release.packages.content_digest("skill", pins)
+        self.header.update(schema=3)
+        self.entry.update(kind="skill", target="any", name="test", description="Example",
+                          provides={"skills": ["test"]}, dependencies=[], exports=[], digest=digest,
+                          files=[dict(path=k, sha256=pins[k], size=len(v)) for k, v in files.items()])
+        item = dict(self.entry, source="nuo-ext-test", commit="a" * 40, files=pins)
+        registration = dict(schema=2, target="linux-x86_64", package=[item])
+        (self.repo / "registry.toml").write_text(review.render_registry(registration))
+        encoded = json.dumps([self.entry], sort_keys=True, separators=(",", ":")).encode()
+        (self.repo / "entries.sha256").write_text(release.digest(encoded))
+        (self.recipe / "package.toml").write_text(
+            'schema=1\nid="org.example.Test"\nruntime_id="test"\nkind="skill"\n'
+            f'version="1.0.0"\ntarget="any"\ndigest="{digest}"\n[files]\n'
+            + "".join(f'"{path}" = "{pin}"\n' for path, pin in pins.items()))
+        (self.recipe / "metainfo.toml").write_text(
+            'schema=1\nid="org.example.Test"\nname="test"\nsummary="Example"\n'
+            'developer="org.example"\nicon="icon.png"\n')
+        self.pin_inputs()
+        self.prepare()
+        self.assertEqual(self.verify(), self.header)
+        icons = release.verified_icons(lambda name, limit: review.regular(self.channel, name, limit),
+                                      (self.channel / "catalog.json").read_bytes())
+        self.assertEqual(icons, {"test": image})
+        (self.channel / "objects" / pins["SKILL.md"]).write_bytes(b"Tampered")
+        with self.assertRaisesRegex(ValueError, "Object digest mismatch"):
+            self.verify()
+
     def test_listing_icon_requires_matching_metadata_and_reviewed_bytes(self):
         self.assertEqual(distributions.check_inputs(self.repo, self.header), {})
         icon = self.recipe / "icon.png"

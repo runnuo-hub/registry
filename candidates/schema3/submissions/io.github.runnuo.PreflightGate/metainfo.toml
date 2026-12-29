@@ -1,0 +1,5 @@
+schema = 1
+id = "io.github.runnuo.PreflightGate"
+name = "Pre-flight Gate"
+summary = "ABI 3 workflow: deterministic read-only tool scan, parallel specialist review, and human approval gate when blockers appear."
+developer = "io.github.runnuo"

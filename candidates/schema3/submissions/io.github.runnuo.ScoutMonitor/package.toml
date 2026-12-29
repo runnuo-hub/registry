@@ -1,0 +1,12 @@
+schema = 1
+id = "io.github.runnuo.ScoutMonitor"
+runtime_id = "scout-monitor"
+kind = "workflow"
+version = "0.4.0"
+target = "linux-x86_64"
+digest = "93c64a6c76e185e5883a8c7684ee250daacc12910a2d09264eb52c149af8d445"
+
+[files]
+"plugin.toml" = "d67ee60916111b1a1076ca728802744e3115b3cd1a25db47ea488b6b5de55774"
+"app.wasm" = "80d13d32f89cbc8b9749e3bdd6925fe79d09b293ef01e6c552060c49b24d770e"
+"example.toml" = "f2588531e44cf2ca8c0630317c80ac577c19a5ff35e61e85082e2032a3e96e41"

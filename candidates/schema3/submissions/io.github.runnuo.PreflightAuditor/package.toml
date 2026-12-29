@@ -1,0 +1,10 @@
+schema = 1
+id = "io.github.runnuo.PreflightAuditor"
+runtime_id = "auditor"
+kind = "agent"
+version = "0.1.0"
+target = "any"
+digest = "907e8fdebffc2815d3c263a3ecd9244b3cd8b8139578a7564f5b44ff0d1f44c6"
+
+[files]
+"agent.toml" = "b56943f2055a12a3da12355344611f76abbc736f29d91c1ff8c739b00f9f5c77"

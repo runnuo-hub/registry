@@ -69,7 +69,7 @@ def check_inputs(root, catalog):
                 documents.append((file, tomllib.loads(data.decode())))
         expected = {
             "package.toml": dict(schema=1, id=name, runtime_id=entry["id"], kind=entry["kind"],
-                                 version=entry["version"], target=catalog["target"],
+                                 version=entry["version"], target=entry.get("target", catalog["target"]),
                                  digest=entry["digest"],
                                  files={f["path"]: f["sha256"] for f in entry["files"]}),
             "metainfo.toml": dict(schema=1, id=name, name=entry["name"],

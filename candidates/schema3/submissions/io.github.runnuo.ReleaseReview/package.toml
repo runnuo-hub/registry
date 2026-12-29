@@ -1,0 +1,10 @@
+schema = 1
+id = "io.github.runnuo.ReleaseReview"
+runtime_id = "release-review"
+kind = "skill"
+version = "1.0.0"
+target = "any"
+digest = "e1a5fc97c4517e2e4684358df213a9a1416126752d6b5b0f9dc59ebaae1a27c3"
+
+[files]
+"SKILL.md" = "281dd8678bc592d14ecb9cc2beadb46d4047910d368b66783761adafe05f398e"

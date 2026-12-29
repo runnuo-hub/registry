@@ -1,0 +1,5 @@
+schema = 1
+id = "io.github.runnuo.ScoutDiscover"
+name = "Scout Discovery"
+summary = "Search-authorized discovery and nomination workflow with owner promotion into fixed polling."
+developer = "io.github.runnuo"

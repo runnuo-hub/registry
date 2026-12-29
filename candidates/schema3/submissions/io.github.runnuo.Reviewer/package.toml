@@ -1,0 +1,10 @@
+schema = 1
+id = "io.github.runnuo.Reviewer"
+runtime_id = "reviewer"
+kind = "agent"
+version = "0.1.0"
+target = "any"
+digest = "e90370a6d2b4d24ca5f2243237bac83fedab4a5af3e6b558c78e2686c810fb09"
+
+[files]
+"agent.toml" = "bb9a9edd7344f6ddfd229a7510919f14c6455f8939e9058a7bfd510d9becbc4c"

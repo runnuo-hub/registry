@@ -11,7 +11,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import tomllib
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -19,6 +18,7 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import artwork
+import catalog as packages
 from distributions import ASSETS, check_inputs, digest, pins
 from review import INDEX_LIMIT, PACKAGE_LIMIT, MANIFEST, inspect_file, read_registry, regular, require
 
@@ -96,7 +96,7 @@ def validate(data, read_object, destination=None):
     registry = read_registry(ROOT / "registry.toml")
     catalog = json.loads(data)
     require(set(catalog) == {"version", "target", "schema", "expires", "entries"}
-            and catalog["schema"] == 2 and catalog["target"] == registry["target"]
+            and catalog["schema"] == registry["schema"] + 1 and catalog["target"] == registry["target"]
             and type(catalog["version"]) is int and 1 < catalog["version"] < 2**64,
             "Invalid stable catalog header")
     now = time.time()
@@ -111,6 +111,11 @@ def validate(data, read_object, destination=None):
     for entry, package in zip(entries, registry["package"], strict=True):
         for k in ("id", "kind", "publisher", "version", "digest"):
             require(entry[k] == package[k], f"Registration mismatch in {k}")
+        if catalog["schema"] == 3:
+            require(entry["target"] == package["target"], "Unreviewed package target")
+            if entry["kind"] in {"bundle", "skill"}:
+                require(entry["digest"] == packages.content_digest(entry["kind"], package["files"]),
+                        "Content digest mismatch")
         files = entry["files"]
         require(len(files) == len(package["files"]) and
                 {f["path"]: f["sha256"] for f in files} == package["files"],
@@ -135,20 +140,42 @@ def validate(data, read_object, destination=None):
         for f in entry["files"]:
             content = verified[f["sha256"]]
             inspect_file(f["path"], content)
+            if catalog["schema"] == 3 and f["path"] == artwork.ICON:
+                artwork.validate_png(content)
             if f["path"] == MANIFEST[entry["kind"]]:
-                spec = tomllib.loads(content.decode())
+                spec = packages.manifest(entry["kind"], content)
+                if catalog["schema"] == 3:
+                    if entry["kind"] != "skill":
+                        require(spec.get("icon") == (artwork.ICON if any(
+                            file["path"] == artwork.ICON for file in entry["files"]) else None),
+                            "The declared package icon differs from the file set")
+                    surface = packages.surface(entry["kind"], spec)
+                    require(all(entry[k] == v for k, v in surface.items())
+                            and spec["description"] == entry["description"],
+                            "Catalog capabilities differ from the native declaration")
                 require(spec["id"] == entry["id"] and spec["version"] == entry["version"]
                         and spec["name"] == entry["name"]
                         and spec.get("root_url", "") == entry["endpoint"],
                         "Mismatched package manifest")
+    if catalog["schema"] == 3:
+        packages.resolve(entries)
     print(f"Revision {catalog['version']} · {len(entries)} packages · {len(objects)} verified objects")
     print("Expires", datetime.fromtimestamp(catalog["expires"], tz=timezone.utc).isoformat())
     return catalog
 
 
+def native_icons(catalog):
+    """Schema 3 artwork uses reviewed package icons ahead of recipe artwork."""
+    if catalog["schema"] != 3:
+        return {}
+    return {entry["id"]: f["sha256"] for entry in catalog["entries"]
+            for f in entry["files"] if f["path"] == artwork.ICON}
+
+
 def verified_icons(read, catalog):
     expected = {runtime: item["files"][artwork.ICON]
                 for runtime, item in pins(ROOT)["packages"].items() if artwork.ICON in item["files"]}
+    expected.update(native_icons(json.loads(catalog)))
     if not expected:
         return {}
     return artwork.decode(catalog, read("icons.pack", artwork.PACK_LIMIT), expected, check_signature)
@@ -185,6 +212,8 @@ def prepare(source, output, key, renew_days=None):
         catalog = validate(data, lambda name, size: regular(source, name, size), channel)
         if renew_days is None:
             icons = check_inputs(ROOT, catalog)
+            for name, pin in native_icons(catalog).items():
+                icons[name] = regular(channel, "objects/" + pin, artwork.ICON_LIMIT)
             web = ROOT.parent / "website"
         else:
             # Renew an existing signed release with its already published assets.

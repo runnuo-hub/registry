@@ -11,7 +11,8 @@ INDEX_LIMIT = 512 * 1024
 PACKAGE_LIMIT = 64 * 1024 * 1024
 ID = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 MANIFEST = {"provider": "provider.toml", "role": "agent.toml", "tool": "tool.toml",
-            "extension": "plugin.toml", "workflow": "plugin.toml"}
+            "extension": "plugin.toml", "workflow": "plugin.toml",
+            "skill": "SKILL.md", "bundle": "bundle.toml", "agent": "agent.toml"}
 FIELDS = ("id", "kind", "version", "publisher", "source", "commit", "digest")
 
 
@@ -57,29 +58,52 @@ def allowed_paths(package):
     yield re.escape(MANIFEST[kind])
     if kind == "provider":
         yield r"plugin\.wasm"
-    elif kind == "role":
+    elif kind in {"role", "agent"}:
         yield r"prompt\.md"
     elif kind == "tool":
         yield f"bin/nuo-tool-{name}"
     elif kind == "workflow":
         yield r"(?:app\.wasm|example\.toml)"
-    else:
+    elif kind == "skill":
+        yield r"(?:assets|references|scripts)/(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*"
+    elif kind == "extension":
         yield rf"agents/{ID}/agent\.toml"
         yield rf"workflows/{ID}/(?:plugin\.toml|app\.wasm|example\.toml)"
-    if kind in {"provider", "tool", "role"}:
+    if kind != "extension":
         yield r"icon\.png"
+
+
+def validate_paths(name, kind, files):
+    require(len(files) <= 256, "Too many package assets")
+    pattern = re.compile("|".join(allowed_paths(dict(id=name, kind=kind))))
+    for path in files:
+        require(len(path) <= 256 and not any(p.endswith(".") for p in path.split("/"))
+                and pattern.fullmatch(path), f"{name}: invalid file registration")
+    if kind == "skill":
+        require(all(path == "SKILL.md" or Path(path).name.lower() != "skill.md"
+                    for path in files), "Nested skill entry points are forbidden")
+        require(len(set(path.lower() for path in files)) == len(files),
+                "Case-insensitive skill path collision")
 
 
 def validate(registry):
     require(set(registry) == {"schema", "target", "package"} and type(registry["schema"]) is int
-            and registry["schema"] == 1,
+            and registry["schema"] in (1, 2),
             "Unsupported registration schema")
     require(registry["target"] == "linux-x86_64", "Unsupported catalog target")
     packages = registry["package"]
     require(isinstance(packages, list) and 0 < len(packages) <= 256, "Invalid package count")
     seen = set()
     for package in packages:
-        require(set(package) == {*FIELDS, "files"} and all(
+        fields = {*FIELDS, "files"}
+        if registry["schema"] == 2:
+            fields.add("target")
+            if "subdir" in package:
+                fields.add("subdir")
+                require(isinstance(package["subdir"], str) and
+                        re.fullmatch(r"[a-z0-9-]+(?:/[a-z0-9-]+)*", package["subdir"]),
+                        "Invalid package source directory")
+        require(set(package) == fields and all(
             isinstance(package[k], str) and package[k].strip() == package[k]
             and package[k] and package[k].isprintable() for k in FIELDS),
             "Missing or invalid registration fields")
@@ -87,16 +111,22 @@ def validate(registry):
         require(len(name) <= 64 and re.fullmatch(ID, name) and name not in seen,
                 "Invalid or duplicate package ID")
         seen.add(name)
-        require(kind in MANIFEST and re.fullmatch("nuo-ext-" + ID, package["source"]),
+        if registry["schema"] == 2:
+            require(kind not in {"extension", "role"} and (package["target"] == registry["target"]
+                    or package["target"] == "any" and kind in {"skill", "agent", "bundle"}),
+                    f"{name}: invalid package kind or platform")
+        else:
+            require(kind not in {"agent", "skill", "bundle"}, "Use registry schema 2")
+        require(kind in MANIFEST and (re.fullmatch("nuo-ext-" + ID, package["source"])
+                or (kind == "skill" and package["source"] == "nuo-lib")),
                 f"{name}: invalid kind or source repository")
         require(re.fullmatch("[0-9a-f]{40}", package["commit"])
                 and re.fullmatch("[0-9a-f]{64}", package["digest"]), f"{name}: invalid pin")
         files = package["files"]
         require(isinstance(files, dict) and MANIFEST[kind] in files, f"{name}: missing manifest")
-        pattern = re.compile("|".join(allowed_paths(package)))
-        for path, digest in files.items():
-            require(pattern.fullmatch(path) and isinstance(digest, str)
-                    and re.fullmatch("[0-9a-f]{64}", digest), f"{name}: invalid file registration")
+        validate_paths(name, kind, files)
+        require(all(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+                    for value in files.values()), f"{name}: invalid file registration")
     return registry
 
 
@@ -106,10 +136,10 @@ def read_registry(path):
 
 def render_registry(registry):
     lines = ["# Reviewed package inputs, with paths relative to the extension workspace.",
-             "schema = 1", f'target = {json.dumps(registry["target"])}']
+             f"schema = {registry.get('schema', 1)}", f'target = {json.dumps(registry["target"])}']
     for p in registry["package"]:
         lines.extend(("", "[[package]]"))
-        lines.extend(f"{key} = {json.dumps(p[key])}" for key in FIELDS)
+        lines.extend(f"{key} = {json.dumps(p[key])}" for key in (*FIELDS, "target", "subdir") if key in p)
         lines.append("[package.files]")
         lines.extend(f"{json.dumps(k)} = {json.dumps(v)}" for k, v in p["files"].items())
     return "\n".join(lines) + "\n"

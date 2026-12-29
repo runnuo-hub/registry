@@ -4,6 +4,10 @@
 
 The Nuo registry distributes reviewed providers, tools, agents, workflows and composite extensions. This repository contains release inputs and tooling. Extension source stays in separate repositories. The `gh-pages` branch holds only static website assets, notices, the public key, a signed catalog, an optional signed icon pack and content-addressed package objects.
 
+## Native package transition
+
+Revision 4 remains the approved schema 2 release. Read the [architecture decision](docs/adr/0001-native-packages-and-bundles.md) and the [schema 3 candidate review and deployment procedure](candidates/schema3/README.md) for standalone Skills, tool exports, portable targets and declarative bundles. The recipe pins and website for the active release remain independent of candidate inputs. Schema 3 builds containing Skills require PyYAML 6 on both the build and verification hosts.
+
 ## Install from Desktop
 
 Use a Nuo Desktop build with Discover catalog schema 2 and the Nuo Hub trust root on Linux x86-64. Open **Extensions** and choose **Refresh catalog**. Check the signed source, version, publisher, permissions and package digest before approving an installation.

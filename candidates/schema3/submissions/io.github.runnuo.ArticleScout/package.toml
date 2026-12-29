@@ -1,0 +1,10 @@
+schema = 1
+id = "io.github.runnuo.ArticleScout"
+runtime_id = "scout"
+kind = "agent"
+version = "0.1.0"
+target = "any"
+digest = "fe12d203792438f511a1e7496b9930ccc69a75b1f835fb1bcfbb92b93282a892"
+
+[files]
+"agent.toml" = "f5e0c3fb9b324d72dc3fc93fe1364d735c4650501f3760c991ab715303aa8e3e"

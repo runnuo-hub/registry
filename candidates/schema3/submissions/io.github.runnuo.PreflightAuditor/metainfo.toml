@@ -1,0 +1,5 @@
+schema = 1
+id = "io.github.runnuo.PreflightAuditor"
+name = "Pre-flight Auditor"
+summary = "Read-only repository auditor for security hygiene, error handling, and release readiness."
+developer = "io.github.runnuo"

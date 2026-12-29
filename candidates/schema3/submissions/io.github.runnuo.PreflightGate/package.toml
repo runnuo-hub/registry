@@ -1,0 +1,11 @@
+schema = 1
+id = "io.github.runnuo.PreflightGate"
+runtime_id = "preflight"
+kind = "workflow"
+version = "0.1.0"
+target = "linux-x86_64"
+digest = "168bc5a5b57d0844651ff0d82439543500a462752cc62477991adab295f67afa"
+
+[files]
+"plugin.toml" = "e0eb783001787c520937f43a45c5f1617e4cbe59bdb4a3219ffb51ec6d37654e"
+"app.wasm" = "b397acd28e9d05c54539475988a4422b43e54ae47c6822bbff92faf4b6135883"
