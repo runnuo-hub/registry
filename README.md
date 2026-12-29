@@ -8,6 +8,22 @@ The Nuo registry distributes reviewed providers, tools, agents, workflows and co
 
 Revision 4 remains the approved schema 2 release. Read the [architecture decision](docs/adr/0001-native-packages-and-bundles.md) and the [schema 3 candidate review and deployment procedure](candidates/schema3/README.md) for standalone Skills, tool exports, portable targets and declarative bundles. The recipe pins and website for the active release remain independent of candidate inputs. Schema 3 builds containing Skills require PyYAML 6 on both the build and verification hosts.
 
+### Reproducing revision 4 during review
+
+Until revision 5 is approved, the newest website and recipe commits can describe proposed schema 3 packages while the active catalog remains on schema 2. To reproduce the full revision 4 release or use `verify --check-inputs`, prepare a clean, separate sibling workspace with the website and each recipe checked out at their exact `revision` in the approved [distributions.toml](distributions.toml). Keep the registered artifact hashes and signed catalog unchanged. The following command lists the required checkout names and commits from the registry root.
+
+```sh
+python3 -IB - <<'PYTHON'
+import pathlib, tomllib
+lock = tomllib.loads(pathlib.Path("distributions.toml").read_text())
+print("website", lock["website"]["revision"])
+for record in lock["packages"].values():
+    print(record["id"], record["revision"])
+PYTHON
+```
+
+In those clean, isolated checkouts use `git switch --detach <revision>` and verify the signed site with `python3 -IB release.py verify --online --revision 4 --check-inputs`. Verification without `--check-inputs` checks the deployed site and objects directly against the approved registry and requires no sibling checkouts.
+
 ## Install from Desktop
 
 Use a Nuo Desktop build with Discover catalog schema 2 and the Nuo Hub trust root on Linux x86-64. Open **Extensions** and choose **Refresh catalog**. Check the signed source, version, publisher, permissions and package digest before approving an installation.
