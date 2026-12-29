@@ -26,7 +26,7 @@ Use Python 3.12 or newer and OpenSSL 3. Run from a trusted checkout of this repo
 
 ```sh
 python3 -IB -m unittest discover -s tests
-python3 -IB release.py verify --online --revision 3
+python3 -IB release.py verify --online --revision 4
 ```
 
 The verifier rejects redirects, checks the signature and lifetime, compares the registration and display metadata, and downloads every object to verify its size and SHA-256. It also checks the website asset hashes and package notices. A fresh public checkout can run this check without extension sources, server binaries or credentials.
@@ -84,7 +84,26 @@ PY
 
 ## Stage the next release
 
-Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and output directory. Set `EXTERNAL_ED25519_KEY` to the file path. Protect a separate offline backup. Keep the reviewed registration, notices, public key, entry digest, distribution pins and scripts together on `main`.
+The catalog signature is **not** stored in GitHub Actions or GitHub Secrets, and it is separate from Git/SSH credentials. Signing uses a dedicated offline Ed25519 private key whose public key is pinned in [stable.pub](stable.pub) and compiled into Nuo Desktop (`OFFICIAL_KEY` in `nuo-desktop/src/backend/catalog/online.rs`).
+
+### Signing key convention & checks
+
+Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and output directory. By convention on Linux workstations, store it at:
+
+```sh
+export EXTERNAL_ED25519_KEY="${XDG_CONFIG_HOME:-$HOME/.config}/nuo-registry/stable.pem"
+```
+
+- Permissions must be owner-only (`chmod 700` on the directory and `chmod 600` on `stable.pem`); `release.py` rejects symlinks, group/world-readable keys, or keys inside the repository or output directory.
+- Verify that a local key matches [stable.pub](stable.pub) without printing private key bytes:
+
+```sh
+diff -u stable.pub <(openssl pkey -in "$EXTERNAL_ED25519_KEY" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n'; echo)
+```
+
+- **Backup & rotation:** Keep a separate encrypted offline backup (password manager or offline storage). If the private key is lost, generate a new Ed25519 key (`openssl genpkey -algorithm ED25519 -out "$EXTERNAL_ED25519_KEY"`), update [stable.pub](stable.pub) and Desktop's pinned `OFFICIAL_KEY`, and ship an updated Desktop build before signing new catalogs.
+
+Keep the reviewed registration, notices, public key, entry digest, distribution pins and scripts together on `main`.
 
 For a new package release, sign the reviewed catalog and stage the allowlisted files.
 
