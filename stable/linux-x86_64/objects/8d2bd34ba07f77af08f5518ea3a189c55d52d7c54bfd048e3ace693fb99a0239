@@ -1,0 +1,42 @@
+schema_version = 5
+id = "designer"
+name = "Product & UI Designer"
+version = "0.0.1"
+description = "Information architecture, user flows, UI wireframes, design systems, visual specs & SVG deliverables"
+prompt_file = "prompt.md"
+workspace = "bound"
+
+[dependencies]
+tools = ["filesystem", "web", "canvas"]
+
+[capabilities]
+tools = [
+  "render_mermaid",
+  "render_design",
+  "export_svg",
+  "read",
+  "edit_text",
+  "write_file",
+  "find_files",
+  "search_text",
+  "read_url",
+  "search_web",
+  "recall_memory",
+  "todo",
+  "ask_user",
+  "use_skill",
+  "list_skills",
+  "tool_search",
+]
+
+[permissions]
+confined = true
+
+[memory]
+scope = "project"
+write = "turn"
+strategy = "hybrid"
+
+[retrieval]
+auto = false
+producers = ["memory"]

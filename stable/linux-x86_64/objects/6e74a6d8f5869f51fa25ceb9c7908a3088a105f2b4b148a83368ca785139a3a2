@@ -1,0 +1,14 @@
+schema_version = 1
+id = "canvas"
+name = "Canvas & Diagrams"
+version = "0.0.1"
+description = "Render Mermaid diagrams, UI wireframes, design boards, data charts, and freeform 2D vectors onto the native canvas with optional SVG export"
+runtime = "stdio"
+command = ["bin/nuo-tool-canvas"]
+
+[permissions]
+confined = true
+fs_write = true
+
+[provides]
+tools = ["render_mermaid", "render_design", "export_svg"]
