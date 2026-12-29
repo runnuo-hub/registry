@@ -24,7 +24,7 @@ from review import INDEX_LIMIT, PACKAGE_LIMIT, MANIFEST, inspect_file, read_regi
 
 CHANNEL = "stable/linux-x86_64"
 BASE = "https://runnuo-hub.github.io/registry/"
-NOTICES = ("README.md", "MIT.txt", "Apache-2.0.txt")
+NOTICES = ("README.md", "MIT.txt", "Apache-2.0.txt", "THIRD-PARTY.md")
 
 
 def website_assets(read):

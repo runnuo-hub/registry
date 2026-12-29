@@ -1,60 +1,46 @@
 # Nuo Hub
 
-[Browse the plugin directory](https://runnuo-hub.github.io/registry/) · [Linux x86-64 catalog](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.json) · [Detached signature](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.sig) · [Package notices](notices/README.md)
+[Browse the marketplace](https://runnuo-hub.github.io/registry/) · [Linux x86-64 catalog](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.json) · [Detached signature](https://runnuo-hub.github.io/registry/stable/linux-x86_64/catalog.sig) · [Package notices](notices/README.md)
 
-The Nuo registry distributes reviewed providers, tools, agents, workflows and composite extensions. This repository contains release inputs and tooling. Extension source stays in separate repositories. The `gh-pages` branch holds only static website assets, notices, the public key, a signed catalog, an optional signed icon pack and content-addressed package objects.
+The registry distributes independently installable providers, tools, agents, skills and workflows. Bundles group them by reference. This repository contains the release inputs and verification tools. The `gh-pages` branch serves static assets, notices, the public key, a signed catalog, a signed icon pack and content-addressed package objects.
 
-## Native package transition
+## Stable revision 5
 
-Revision 4 remains the approved schema 2 release. Read the [architecture decision](docs/adr/0001-native-packages-and-bundles.md) and the [schema 3 candidate review and deployment procedure](candidates/schema3/README.md) for standalone Skills, tool exports, portable targets and declarative bundles. The recipe pins and website for the active release remain independent of candidate inputs. Schema 3 builds containing Skills require PyYAML 6 on both the build and verification hosts.
-
-### Reproducing revision 4 during review
-
-Until revision 5 is approved, the newest website and recipe commits can describe proposed schema 3 packages while the active catalog remains on schema 2. To reproduce the full revision 4 release or use `verify --check-inputs`, prepare a clean, separate sibling workspace with the website and each recipe checked out at their exact `revision` in the approved [distributions.toml](distributions.toml). Keep the registered artifact hashes and signed catalog unchanged. The following command lists the required checkout names and commits from the registry root.
-
-```sh
-python3 -IB - <<'PYTHON'
-import pathlib, tomllib
-lock = tomllib.loads(pathlib.Path("distributions.toml").read_text())
-print("website", lock["website"]["revision"])
-for record in lock["packages"].values():
-    print(record["id"], record["revision"])
-PYTHON
-```
-
-In those clean, isolated checkouts use `git switch --detach <revision>` and verify the signed site with `python3 -IB release.py verify --online --revision 4 --check-inputs`. Verification without `--check-inputs` checks the deployed site and objects directly against the approved registry and requires no sibling checkouts.
+The Linux x86-64 channel contains 32 packages in catalog schema 3. The revision counts signed releases of this channel. The schema describes how clients interpret a catalog. Each package has its own version. See the [architecture decision](docs/adr/0001-native-packages-and-bundles.md) and the [release record](candidates/schema3/README.md).
 
 ## Install from Desktop
 
-Use a Nuo Desktop build with Discover catalog schema 2 and the Nuo Hub trust root on Linux x86-64. Open **Extensions** and choose **Refresh catalog**. Check the signed source, version, publisher, permissions and package digest before approving an installation.
+Use Nuo Desktop 0.0.3 with its matching private server on Linux x86-64. Open **Marketplace** with Ctrl+Shift+X or type `/marketplace` in a thread. Choose **Refresh catalog** to check the signed channel. An incompatible cached catalog triggers a refresh automatically. Keep the existing profile and its signed revision record.
 
-- For Command Code GOAT, select **Connect provider → Command Code GOAT**, approve the package, enter the key in Desktop and choose a model. The website never needs a key.
-- For software development, open **Scenarios → Development** and review the developer agent and its required tools together.
-- For product & UI design or visual diagramming, search for `designer` (Product & UI Designer) and `canvas` (Canvas & Diagrams) in **Extensions**.
-- For workflows, use **Workflows** in Extensions. Installing a revision leaves activation and scheduling to the owner. Review dependencies and grant access explicitly in the local application.
+- Open **Skills → release-review** to inspect the instructions, files and installation path before installing.
+- Open **Bundles** and search for `scout-suite` or `preflight-suite` to review the members and their dependencies together. Each member can also be installed separately.
+- Open **Providers** to review a provider, then set up an account in **Connections**. Keep keys in the application.
+- Open **Workflows** to install a revision. Configure activation, permissions and scheduling separately.
 
-Installation requires Desktop's private plugin runtime or an owner connection to a compatible local server. A native tool can run with the account's privileges. Catalog signing authenticates the registry's release. It does not isolate the program or verify an upstream service's endorsement.
+The CLI uses the same signed channel. Run `nuo package list --refresh` to browse. With a matching local server running, `nuo package install release-review` previews the plan. To accept it, rerun the command with `--apply PLAN` using the returned plan digest.
+
+Installation requires Desktop's private runtime or an owner connection to a compatible local server. A native tool can run with the account's privileges. Catalog signing authenticates the registry's release. It does not isolate the program or verify an upstream service's endorsement.
 
 ## Release trust
 
-The stable public key is stored in [stable.pub](stable.pub) as 32 Ed25519 bytes encoded in lowercase hexadecimal. Desktop pins it independently. Verify the exact catalog bytes, expiration and increasing revision before trusting a download. Each package binds individual SHA-256 file hashes and a server package digest. A stale signature, unexpected digest, redirect or incompatible target must fail closed.
+The stable public key is stored in [stable.pub](stable.pub) as 32 Ed25519 bytes encoded in lowercase hexadecimal. Desktop and the CLI pin it through their shared client. Verify the exact catalog bytes, expiration and increasing revision before trusting a download. Each package binds individual SHA-256 file hashes and a server package digest. A stale signature, unexpected digest, redirect or incompatible target must fail closed.
 
 The stable channel is `https://runnuo-hub.github.io/registry/stable/linux-x86_64/`. Use only the matching platform directory. The directory, the signed index and package objects are public. Credentials, signing keys, source trees, build caches and local profiles stay out of deployments.
 
 ## Check a release
 
-Use Python 3.12 or newer and OpenSSL 3. Run from a trusted checkout of this repository. Check the public key against the one pinned in Desktop before the first verification. Change the expected revision after reviewing the next release.
+Use Python 3.12 or newer, PyYAML 6 and OpenSSL 3. Run from a trusted checkout of this repository. Check the public key against the one pinned in Desktop before the first verification. Change the expected revision after reviewing the next release.
 
 ```sh
 python3 -IB -m unittest discover -s tests
-python3 -IB release.py verify --online --revision 4
+python3 -IB release.py verify --online --revision 5
 ```
 
 The verifier rejects redirects, checks the signature and lifetime, compares the registration and display metadata, and downloads every object to verify its size and SHA-256. It also checks the website asset hashes and package notices. A fresh public checkout can run this check without extension sources, server binaries or credentials.
 
 ## Repository layout
 
-The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. Revision 4 retains the original runtime IDs and the catalog publisher Runnuo. A namespace by itself does not prove domain control.
+The [submission guide](https://github.com/runnuo-hub/hub) covers initial review. Each approved distribution has its own public repository, such as [io.github.runnuo.CommandCodeGoat](https://github.com/runnuo-hub/io.github.runnuo.CommandCodeGoat). Its package manifest and display metadata are independent of the upstream source repository. A namespace by itself does not prove domain control.
 
 [distributions.toml](distributions.toml) maps runtime IDs to these repositories. It pins a Git revision and the exact SHA-256 of each reviewed declaration and optional listing PNG. It also pins the public files from [website](https://github.com/runnuo-hub/website). Only approved website assets are staged alongside the signed catalog. The [builder](https://github.com/runnuo-hub/builder) produces unsigned artifacts. The registry contains the checks shared between building and release.
 
@@ -89,14 +75,14 @@ python3 -IB distributions.py >target/distributions-candidate.toml
 diff -u distributions.toml target/distributions-candidate.toml
 ```
 
-After review, choose an unused revision greater than the current one. The following examples use revision 4. Build into a fresh directory. A separate signing host needs the unsigned output, the trusted registry and copies of the reviewed recipe and website files. Signing checks those files against their pins and the proposed catalog.
+After review, choose an unused revision greater than the current one. The following examples use revision 6. Build into a fresh directory. A separate signing host needs the unsigned output, the trusted registry and copies of the reviewed recipe and website files. Signing checks those files against their pins and the proposed catalog.
 
 ```sh
-python3 -IB ../builder/build.py --artifacts target/clean --out target/r4 --version 4 --days 89
-python3 -m json.tool target/r4/catalog.json
+python3 -IB ../builder/build.py --artifacts target/clean --out target/r6 --version 6 --days 89
+python3 -m json.tool target/r6/catalog.json
 python3 -IB - <<'PY'
 import hashlib, json, pathlib
-entries = json.loads(pathlib.Path("target/r4/catalog.json").read_bytes())["entries"]
+entries = json.loads(pathlib.Path("target/r6/catalog.json").read_bytes())["entries"]
 print(hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()).hexdigest())
 PY
 ```
@@ -105,11 +91,11 @@ PY
 
 ## Stage the next release
 
-The catalog signature is **not** stored in GitHub Actions or GitHub Secrets, and it is separate from Git/SSH credentials. Signing uses a dedicated offline Ed25519 private key whose public key is pinned in [stable.pub](stable.pub) and compiled into Nuo Desktop (`OFFICIAL_KEY` in `nuo-desktop/src/backend/catalog/online.rs`).
+The catalog signature is **not** stored in GitHub Actions or GitHub Secrets, and it is separate from Git/SSH credentials. Signing uses a dedicated offline Ed25519 private key whose public key is pinned in [stable.pub](stable.pub) and compiled into the [shared marketplace client](https://github.com/runnuo/nuo-lib/blob/v0.0.3/crates/nuo-host/src/marketplace/online.rs) as `OFFICIAL_KEY`.
 
 ### Signing key convention & checks
 
-Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and output directory. By convention on Linux workstations, store it at:
+Keep the owner-only Ed25519 PEM key outside every checkout, CI workspace and output directory. Use the following location on Linux workstations.
 
 ```sh
 export EXTERNAL_ED25519_KEY="${XDG_CONFIG_HOME:-$HOME/.config}/nuo-registry/stable.pem"
@@ -122,21 +108,21 @@ export EXTERNAL_ED25519_KEY="${XDG_CONFIG_HOME:-$HOME/.config}/nuo-registry/stab
 diff -u stable.pub <(openssl pkey -in "$EXTERNAL_ED25519_KEY" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n'; echo)
 ```
 
-- **Backup & rotation:** Keep a separate encrypted offline backup (password manager or offline storage). If the private key is lost, generate a new Ed25519 key (`openssl genpkey -algorithm ED25519 -out "$EXTERNAL_ED25519_KEY"`), update [stable.pub](stable.pub) and Desktop's pinned `OFFICIAL_KEY`, and ship an updated Desktop build before signing new catalogs.
+- **Backup & rotation:** Keep a separate encrypted offline backup (password manager or offline storage). If the private key is lost, generate a new Ed25519 key (`openssl genpkey -algorithm ED25519 -out "$EXTERNAL_ED25519_KEY"`), update [stable.pub](stable.pub) and the shared client's pinned `OFFICIAL_KEY`, and ship updated Desktop and CLI builds before signing new catalogs.
 
 Keep the reviewed registration, notices, public key, entry digest, distribution pins and scripts together on `main`.
 
 For a new package release, sign the reviewed catalog and stage the allowlisted files.
 
 ```sh
-python3 -IB release.py prepare --input target/r4 --out target/site-r4 \
+python3 -IB release.py prepare --input target/r6 --out target/site-r6 \
   --key "$EXTERNAL_ED25519_KEY"
 ```
 
 For a lifetime renewal with the same packages, use a clean and up-to-date checkout of `gh-pages` at `target/pages`. Run the following command before the previous catalog expires. It checks the previous signature, increases the revision by one, verifies each entry and object, and signs a new catalog with a later expiry. Expired releases require a full build. The maximum lifetime is 90 days.
 
 ```sh
-python3 -IB release.py renew --site target/pages --days 89 --out target/site-r4 \
+python3 -IB release.py renew --site target/pages --days 89 --out target/site-r6 \
   --key "$EXTERNAL_ED25519_KEY"
 ```
 
@@ -145,17 +131,17 @@ python3 -IB release.py renew --site target/pages --days 89 --out target/site-r4 
 GitHub Pages serves the root of `gh-pages` with HTTPS enforced. Use a clean worktree and a fast-forward push. Keep objects required by older unexpired catalogs. Never publish the working directory or place credentials in the Pages branch.
 
 ```sh
-python3 -IB release.py verify --site target/site-r4 --revision 4
+python3 -IB release.py verify --site target/site-r6 --revision 6
 git -C target/pages pull --ff-only
 git -C target/pages status --short --branch
-cp -a target/site-r4/. target/pages/
-if [ ! -f target/site-r4/stable/linux-x86_64/icons.pack ]; then
+cp -a target/site-r6/. target/pages/
+if [ ! -f target/site-r6/stable/linux-x86_64/icons.pack ]; then
   rm -f target/pages/stable/linux-x86_64/icons.pack
 fi
-python3 -IB release.py verify --site target/pages --revision 4
+python3 -IB release.py verify --site target/pages --revision 6
 git -C target/pages add -- .nojekyll index.html hub.js distributions.json style.css mark.svg observatory.svg \
   notices stable.pub stable/linux-x86_64
 git -C target/pages diff --cached --stat
 ```
 
-Check the staged paths and compare the revision with the latest published one. Commit the reviewed Pages changes and push `gh-pages` to `origin`. Wait for deployment, then run `python3 -IB release.py verify --online --revision 4` and the Desktop clean-profile installation test. To correct a release, publish a higher revision. Desktop refuses a rollback or conflicting catalog bytes at an accepted revision.
+Check the staged paths and compare the revision with the latest published one. Commit the reviewed Pages changes and push `gh-pages` to `origin`. Wait for deployment, then run `python3 -IB release.py verify --online --revision 6` and the Desktop clean-profile installation test. To correct a release, publish a higher revision. Desktop refuses a rollback or conflicting catalog bytes at an accepted revision.
